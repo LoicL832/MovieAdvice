@@ -1,0 +1,34 @@
+Question 3 : Quels films divisent le plus les utilisateurs, et qu'ont-ils en commun ?
+
+Sources
+- MovieLens (ml-latest-small) : ratings.csv (userId, movieId, rating), links.csv (movieId vers tmdbId)
+- TMDB : genres, runtime (durée en minutes), original_language, credits.crew (réalisateur), release_date
+
+Définitions
+- Film clivant : film dont les notes sont très dispersées. Exemple : deux films ont 3,5 de moyenne. Le premier reçoit surtout des 3 et des 4 (consensuel), le second surtout des 1 et des 5 (clivant). La moyenne est la même, la dispersion non.
+- Mesure de la dispersion : écart-type des notes MovieLens du film.
+- Calcul en SPARQL : SPARQL 1.1 n'a pas de fonction écart-type. On calcule la variance avec AVG(?r * ?r) - AVG(?r) * AVG(?r), puis on prend la racine carrée (dans SPARQL si le moteur le permet, sinon après export).
+
+Méthode
+1. Filtre : garder les films qui ont au moins 30 notes. En dessous, l'écart-type est trop instable.
+2. Dispersion : calculer pour chaque film la note moyenne, le nombre de notes et l'écart-type.
+3. Contrôle de la moyenne : un film noté presque partout 5 ne peut pas avoir un grand écart-type, puisque les notes ne peuvent pas dépasser 5. Pour comparer des films comparables, ne garder que les films dont la moyenne est entre 3 et 4.
+4. Groupes : parmi ces films, prendre les 50 plus clivants (écart-type le plus haut) et les 50 plus consensuels (écart-type le plus bas).
+5. Comparaison des caractéristiques TMDB entre les deux groupes :
+   - genres : part de chaque genre dans chaque groupe, comparée à sa part dans l'ensemble des films filtrés
+   - durée : durée médiane de chaque groupe
+   - langue originale : part des films non anglophones
+   - année de sortie : année médiane
+   - réalisateurs : ceux qui apparaissent au moins 2 fois dans un groupe
+
+Résultats attendus
+- Nombre de films retenus après les filtres (30 notes, moyenne entre 3 et 4)
+- Les 10 films les plus clivants et les 10 plus consensuels, avec moyenne, écart-type et nombre de notes
+- Tableau de comparaison des deux groupes (genres, durée, langue, année)
+- Conclusion : quelles caractéristiques TMDB sont associées aux films clivants
+
+Limites à mentionner
+- Les seuils (30 notes, moyenne entre 3 et 4, groupes de 50) sont des choix arbitraires, à faire varier
+- Avec 50 films par groupe, une différence de quelques films sur un genre n'est pas significative
+- Les utilisateurs MovieLens ne représentent pas tout le public : un film clivant ici peut être consensuel ailleurs
+- Les notes MovieLens vont de 0,5 à 5 par pas de 0,5, ce qui limite la dispersion possible

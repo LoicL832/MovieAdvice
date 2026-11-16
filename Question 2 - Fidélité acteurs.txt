@@ -1,0 +1,29 @@
+Question 2 : Un utilisateur qui a aimé un film avec un acteur aime-t-il aussi les autres films de cet acteur ?
+
+Sources
+- MovieLens (ml-latest-small) : ratings.csv (userId, movieId, rating), links.csv (movieId vers tmdbId)
+- TMDB : credits.cast (acteurs, avec cast.order), credits.crew (réalisateur), belongs_to_collection (saga)
+
+Définitions
+- Note centrée : note de l'utilisateur moins sa note moyenne sur tous ses films. Elle corrige les écarts entre utilisateurs généreux et sévères. Exemple : un utilisateur dont la moyenne est 4,5 et qui met 4 a une note centrée de -0,5, donc il n'a pas aimé le film.
+- Film aimé : note centrée supérieure ou égale à +0,5.
+- Acteur principal : acteur avec cast.order < 3 (les 3 premiers du générique).
+
+Méthode
+1. Paires : pour chaque utilisateur, former toutes les paires ordonnées (A, B) de films différents qu'il a notés et qui ont au moins un acteur principal en commun.
+2. Exclusions : retirer les paires où A et B ont la même belongs_to_collection (suites et sagas, par exemple Harry Potter), et celles où ils ont le même réalisateur. Sans ces exclusions, l'effet mesuré serait surtout un effet saga ou réalisateur.
+3. Taux observé : parmi les paires où A est aimé, la part de paires où B est aussi aimé.
+4. Taux attendu : pour chaque utilisateur, la part de ses films qu'il aime (sa probabilité d'aimer un film au hasard). Faire la moyenne de cette valeur sur les mêmes paires que l'étape 3. C'est le taux qu'on obtiendrait si l'acteur commun n'avait aucun effet.
+5. Comparaison : écart entre taux observé et taux attendu. Si le taux observé est de 58 % et le taux attendu de 40 %, avoir aimé un film avec un acteur augmente de 18 points la probabilité d'aimer un autre de ses films.
+6. Détail par acteur : refaire le calcul pour chaque acteur qui apparaît dans au moins 30 paires, et classer les acteurs par écart.
+
+Résultats attendus
+- Nombre de paires avant et après les exclusions
+- Taux observé, taux attendu et écart
+- Les 10 acteurs avec le plus grand écart, et les 10 avec le plus petit
+
+Limites à mentionner
+- belongs_to_collection est incomplet dans TMDB : certaines sagas ne seront pas exclues
+- Le seuil de +0,5 et la limite cast.order < 3 sont des choix arbitraires, à faire varier
+- Biais de sélection : un utilisateur choisit souvent de voir un film parce qu'il connaît l'acteur, donc les paires ne sont pas tirées au hasard
+- Les utilisateurs qui ont beaucoup de notes produisent beaucoup plus de paires et pèsent plus dans le résultat
