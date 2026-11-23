@@ -7,7 +7,7 @@ Sources
 Méthode
 1. Catégories de budget : garder les films dont le budget est connu (budget > 0), les trier par budget et les couper en terciles (petit, moyen, gros). Chaque catégorie contient un tiers des films. Les seuils en dollars sont calculés sur les données et indiqués dans le rapport.
 2. Répartition par utilisateur : pour chaque utilisateur, compter ses films notés dans chaque catégorie et calculer les pourcentages. Les films sans budget connu ne sont pas comptés.
-3. Filtre : garder uniquement les utilisateurs qui ont au moins 15 films notés avec un budget connu.
+3. Filtre : garder uniquement les utilisateurs qui ont au moins 20 films notés avec un budget connu. Ce seuil reprend le minimum de ml-latest-small, qui ne garde que les utilisateurs ayant au moins 20 notes : on exige le même minimum sur les films dont le budget est connu.
 4. Référence : calculer la part globale de chaque catégorie sur l'ensemble des notes du corpus. Pour chaque utilisateur, calculer l'écart entre sa part et cette part globale.
 5. Profils : un utilisateur a un profil "gros budgets" si sa part de gros budgets dépasse la part globale d'au moins 25 points, et un profil "petits budgets" s'il dépasse la part globale des petits budgets d'au moins 25 points. Les autres sont "mixtes".
 6. Croisement avec les notes : comparer la note moyenne de chaque profil (gros budgets, petits budgets, mixtes).
@@ -19,6 +19,6 @@ Résultats attendus
 - Note moyenne par profil
 
 Limites à mentionner
-- Budgets manquants dans TMDB (budget = 0) : indiquer le pourcentage de films exclus
+- Budgets manquants dans TMDB (budget = 0, ou < 1 000 $ vidé au prétraitement) : indiquer le pourcentage de films exclus et le pourcentage de notes exclues
 - Budgets en dollars courants, sans correction de l'inflation : un film de 1980 et un film de 2015 au même budget nominal ne sont pas équivalents
-- Le seuil de 15 films et l'écart de 25 points sont des choix arbitraires, à justifier ou à faire varier
+- Analyse de sensibilité : refaire les profils avec un seuil de 50 films au lieu de 20, et un écart de 15 ou 35 points au lieu de 25

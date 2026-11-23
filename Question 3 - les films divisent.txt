@@ -2,7 +2,7 @@ Question 3 : Quels films divisent le plus les utilisateurs, et qu'ont-ils en com
 
 Sources
 - MovieLens (ml-latest-small) : ratings.csv (userId, movieId, rating), links.csv (movieId vers tmdbId)
-- TMDB : genres, runtime (durée en minutes), original_language, credits.crew (réalisateur), release_date
+- TMDB : genres, runtime (durée en minutes), original_language, directors (réalisateurs), release_date
 
 Définitions
 - Film clivant : film dont les notes sont très dispersées. Exemple : deux films ont 3,5 de moyenne. Le premier reçoit surtout des 3 et des 4 (consensuel), le second surtout des 1 et des 5 (clivant). La moyenne est la même, la dispersion non.
