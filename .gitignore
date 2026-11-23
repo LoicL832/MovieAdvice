@@ -1,1 +1,4 @@
 .env
+TMDb/api_cache/
+TMDb/tmdb_api_movies.json
+__pycache__/

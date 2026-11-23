@@ -1,0 +1,7 @@
+source,source_genre,genre
+movielens,Sci-Fi,Science Fiction
+movielens,Children,Family
+movielens,Musical,Music
+movielens,IMAX,
+movielens,(no genres listed),
+tmdb,TV Movie,
