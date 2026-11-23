@@ -1,7 +1,40 @@
-source,source_genre,genre
-movielens,Sci-Fi,Science Fiction
-movielens,Children,Family
-movielens,Musical,Music
-movielens,IMAX,
-movielens,(no genres listed),
-tmdb,TV Movie,
+source,source_genre,genre,action
+movielens,(no genres listed),,retiré
+movielens,Action,Action,identique
+movielens,Adventure,Adventure,identique
+movielens,Animation,Animation,identique
+movielens,Children,Family,renommé
+movielens,Comedy,Comedy,identique
+movielens,Crime,Crime,identique
+movielens,Documentary,Documentary,identique
+movielens,Drama,Drama,identique
+movielens,Fantasy,Fantasy,identique
+movielens,Film-Noir,Film-Noir,identique
+movielens,Horror,Horror,identique
+movielens,IMAX,,retiré
+movielens,Musical,Music,renommé
+movielens,Mystery,Mystery,identique
+movielens,Romance,Romance,identique
+movielens,Sci-Fi,Science Fiction,renommé
+movielens,Thriller,Thriller,identique
+movielens,War,War,identique
+movielens,Western,Western,identique
+tmdb,Action,Action,identique
+tmdb,Adventure,Adventure,identique
+tmdb,Animation,Animation,identique
+tmdb,Comedy,Comedy,identique
+tmdb,Crime,Crime,identique
+tmdb,Documentary,Documentary,identique
+tmdb,Drama,Drama,identique
+tmdb,Family,Family,identique
+tmdb,Fantasy,Fantasy,identique
+tmdb,History,History,identique
+tmdb,Horror,Horror,identique
+tmdb,Music,Music,identique
+tmdb,Mystery,Mystery,identique
+tmdb,Romance,Romance,identique
+tmdb,Science Fiction,Science Fiction,identique
+tmdb,TV Movie,,retiré
+tmdb,Thriller,Thriller,identique
+tmdb,War,War,identique
+tmdb,Western,Western,identique

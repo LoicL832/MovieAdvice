@@ -10,7 +10,7 @@ Sorties dans data/clean/ :
   ml_ratings.csv       userId, movieId, rating, datetime (ISO 8601 UTC)
   links.csv            movieId, imdbId (tt0000000), tmdbId
   tmdb_movies.json     films TMDB allégés et nettoyés
-  genre_mapping.csv    source, source_genre, genre    (table d'harmonisation)
+  genre_mapping.csv    source, source_genre, genre, action (tous les genres des 2 sources)
   REPORT.md            chiffres de chaque étape
 
 Usage : python3 scripts/preprocess.py
@@ -99,7 +99,11 @@ def parse_ml_title(raw):
     return fix_article(raw.strip()), fix_article(alt), year
 
 
+SEEN_GENRES = set()  # (source, genre brut) rencontrés, pour genre_mapping.csv
+
+
 def map_genre(source, g):
+    SEEN_GENRES.add((source, g))
     return GENRE_MAP[source].get(g, g)
 
 
@@ -283,8 +287,11 @@ def main():
     log("Couverture")
     log("", f"notes sur un film relié à TMDB : {linked.sum()} / {len(ratings)} ({linked.mean():.1%})")
 
-    mapping = [{"source": s, "source_genre": g, "genre": h or ""}
-               for s, d in GENRE_MAP.items() for g, h in d.items()]
+    mapping = []
+    for s, g in sorted(SEEN_GENRES):
+        h = map_genre(s, g)
+        action = "retiré" if h is None else ("renommé" if h != g else "identique")
+        mapping.append({"source": s, "source_genre": g, "genre": h or "", "action": action})
 
     ml_movies.to_csv(OUT / "ml_movies.csv", index=False)
     ml_genres.to_csv(OUT / "ml_movie_genres.csv", index=False)
