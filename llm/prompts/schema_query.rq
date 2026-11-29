@@ -1,0 +1,18 @@
+# Profil du graphe, utilisé pour générer la partie automatique de schema.md.
+# Pour chaque classe ET chaque espace d'IRI (movielens/movie, tmdb/movie, ...) :
+# les propriétés utilisées, leur nombre, le type des objets et un exemple de valeur.
+# L'espace d'IRI distingue les films MovieLens des films TMDB, tous deux schema:Movie.
+SELECT ?classe ?espace ?propriete (COUNT(*) AS ?nb)
+       (SAMPLE(?typeObjet) AS ?type) (SAMPLE(?o) AS ?exemple)
+WHERE {
+  ?s a ?classe .
+  FILTER (?classe != <http://www.w3.org/1999/02/22-rdf-syntax-ns#Property>)
+  ?s ?propriete ?o .
+  FILTER (?propriete != <http://www.w3.org/1999/02/22-rdf-syntax-ns#type>)
+  BIND (REPLACE(STR(?s), "/[^/]*$", "/") AS ?espace)
+  OPTIONAL { ?o a ?classeObjet }
+  BIND (IF(BOUND(?classeObjet), ?classeObjet,
+        IF(isLiteral(?o), DATATYPE(?o), "IRI externe")) AS ?typeObjet)
+}
+GROUP BY ?classe ?espace ?propriete
+ORDER BY ?espace DESC(?nb)

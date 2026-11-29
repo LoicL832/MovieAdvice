@@ -1,0 +1,58 @@
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX mv:     <http://example.org/movieadvice/vocab#>
+
+SELECT ?situation
+       (COUNT(*)                       AS ?nbNotesAutresFilms)
+       (COUNT(DISTINCT ?u)             AS ?nbUtilisateurs)
+       (AVG(?note2)                    AS ?noteMoyenneAutresFilms)
+       (AVG(?moyUser)                  AS ?noteMoyenneHabituelle)
+       (AVG(?note2 - ?moyUser)         AS ?ecartMoyenALaMoyennePerso)
+       (AVG(IF(?note2 >= 4, 1.0, 0.0)) AS ?partAutresFilmsAimes)
+WHERE {
+  {
+    SELECT DISTINCT ?situation ?u ?review2 ?note2
+    WHERE {
+      # Film de référence noté par l'utilisateur
+      ?review1 schema:author ?u ;
+               schema:itemReviewed ?filmML1 ;
+               schema:reviewRating ?rating1 .
+      ?rating1 schema:ratingValue ?note1 .
+      ?filmML1 owl:sameAs ?filmTMDB1 .
+      ?filmTMDB1 mv:casting ?role1 .
+      ?role1 schema:actor ?acteur ;
+             mv:castOrder ?o1 .
+      FILTER (?o1 < 3)
+
+      # Autre film où le même acteur a un rôle principal
+      ?filmTMDB2 mv:casting ?role2 .
+      ?role2 schema:actor ?acteur ;
+             mv:castOrder ?o2 .
+      FILTER (?o2 < 3)
+      FILTER (?filmTMDB1 != ?filmTMDB2)
+
+      # Note donnée par le même utilisateur à cet autre film
+      ?filmML2 owl:sameAs ?filmTMDB2 .
+      ?review2 schema:author ?u ;
+               schema:itemReviewed ?filmML2 ;
+               schema:reviewRating ?rating2 .
+      ?rating2 schema:ratingValue ?note2 .
+
+      BIND (IF(?note1 >= 4, "1. a aimé le film de référence (note >= 4)",
+             IF(?note1 <= 2, "3. n'a pas aimé le film de référence (note <= 2)",
+                             "2. avis mitigé sur le film de référence (2.5 à 3.5)")) AS ?situation)
+    }
+  }
+  {
+    # Note moyenne habituelle de chaque utilisateur (référence de comparaison)
+    SELECT ?u (AVG(?n) AS ?moyUser)
+    WHERE {
+      ?r schema:author ?u ;
+         schema:reviewRating ?rr .
+      ?rr schema:ratingValue ?n .
+    }
+    GROUP BY ?u
+  }
+}
+GROUP BY ?situation
+ORDER BY ?situation

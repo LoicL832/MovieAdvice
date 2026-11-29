@@ -1,0 +1,30 @@
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+
+SELECT
+  (COUNT(*) AS ?nbCouplesUtilisateurActeur)
+  (SUM(?L * (?n - 1)) AS ?nbPairesFilmAime)
+  (SUM(?L * (?L - 1)) / SUM(?L * (?n - 1)) AS ?tauxAutresAimesSiAime)
+  (SUM((?n - ?L) * ?L) / SUM((?n - ?L) * (?n - 1)) AS ?tauxAutresAimesSiPasAime)
+  (SUM(?L * (?n - 1)) / SUM(?n * (?n - 1)) AS ?tauxAutresAimesReference)
+  (SUM(?L * ?S - ?SL) / SUM(?L * (?n - 1)) AS ?noteMoyAutresSiAime)
+  (SUM((?n - ?L) * ?S - (?S - ?SL)) / SUM((?n - ?L) * (?n - 1)) AS ?noteMoyAutresSiPasAime)
+WHERE {
+  {
+    SELECT ?user ?acteur
+           (COUNT(?filmML) AS ?n)
+           (SUM(?note) AS ?S)
+           (SUM(IF(?note >= 4, 1, 0)) AS ?L)
+           (SUM(IF(?note >= 4, ?note, 0)) AS ?SL)
+    WHERE {
+      ?review schema:author ?user .
+      ?review schema:itemReviewed ?filmML .
+      ?review schema:reviewRating ?rating .
+      ?rating schema:ratingValue ?note .
+      ?filmML owl:sameAs ?filmTMDB .
+      ?filmTMDB schema:actor ?acteur .
+    }
+    GROUP BY ?user ?acteur
+    HAVING (COUNT(?filmML) >= 2)
+  }
+}

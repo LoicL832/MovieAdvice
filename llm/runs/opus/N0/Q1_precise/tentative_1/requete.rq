@@ -1,0 +1,88 @@
+PREFIX ex:  <http://example.org/movies/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?profil
+       (COUNT(DISTINCT ?user) AS ?nbUtilisateurs)
+       (AVG(xsd:double(?note)) AS ?noteMoyenne)
+WHERE {
+  # --- Profil de chaque utilisateur ayant >= 20 notes sur des films au budget connu ---
+  {
+    SELECT ?user ?profil WHERE {
+      # Statistiques par utilisateur
+      {
+        SELECT ?user (COUNT(*) AS ?n)
+               (SUM(IF(?cat = "petit", 1, 0)) AS ?nPetit)
+               (SUM(IF(?cat = "gros",  1, 0)) AS ?nGros)
+        WHERE {
+          ?r ex:user ?user ; ex:movie ?m .
+          # Tercile de budget de chaque film
+          {
+            SELECT ?m ?cat WHERE {
+              {
+                SELECT ?m (COUNT(?m2) AS ?rang) WHERE {
+                  ?m ex:budget ?b .
+                  FILTER(xsd:double(?b) > 0)
+                  OPTIONAL {
+                    ?m2 ex:budget ?b2 .
+                    FILTER(xsd:double(?b2) > 0 && xsd:double(?b2) < xsd:double(?b))
+                  }
+                } GROUP BY ?m
+              }
+              {
+                SELECT (COUNT(DISTINCT ?f) AS ?N) WHERE {
+                  ?f ex:budget ?bf . FILTER(xsd:double(?bf) > 0)
+                }
+              }
+              BIND(IF(3 * ?rang < ?N, "petit",
+                   IF(3 * ?rang >= 2 * ?N, "gros", "moyen")) AS ?cat)
+            }
+          }
+        }
+        GROUP BY ?user
+        HAVING (COUNT(*) >= 20)
+      }
+      # Statistiques globales (toutes les notes de films au budget connu)
+      {
+        SELECT (COUNT(*) AS ?nTot)
+               (SUM(IF(?catG = "petit", 1, 0)) AS ?nPetitTot)
+               (SUM(IF(?catG = "gros",  1, 0)) AS ?nGrosTot)
+        WHERE {
+          ?rG ex:user ?uG ; ex:movie ?mG .
+          {
+            SELECT ?mG ?catG WHERE {
+              {
+                SELECT ?mG (COUNT(?m3) AS ?rangG) WHERE {
+                  ?mG ex:budget ?bG .
+                  FILTER(xsd:double(?bG) > 0)
+                  OPTIONAL {
+                    ?m3 ex:budget ?b3 .
+                    FILTER(xsd:double(?b3) > 0 && xsd:double(?b3) < xsd:double(?bG))
+                  }
+                } GROUP BY ?mG
+              }
+              {
+                SELECT (COUNT(DISTINCT ?g) AS ?NG) WHERE {
+                  ?g ex:budget ?bg . FILTER(xsd:double(?bg) > 0)
+                }
+              }
+              BIND(IF(3 * ?rangG < ?NG, "petit",
+                   IF(3 * ?rangG >= 2 * ?NG, "gros", "moyen")) AS ?catG)
+            }
+          }
+        }
+      }
+      BIND(xsd:double(?nPetit) / ?n       AS ?partPetit)
+      BIND(xsd:double(?nGros)  / ?n       AS ?partGros)
+      BIND(xsd:double(?nPetitTot) / ?nTot AS ?partPetitGlobale)
+      BIND(xsd:double(?nGrosTot)  / ?nTot AS ?partGrosGlobale)
+      BIND(IF(?partGros - ?partGrosGlobale >= 0.25, "gros budgets",
+           IF(?partPetit - ?partPetitGlobale >= 0.25, "petits budgets", "mixte")) AS ?profil)
+    }
+  }
+  # --- Toutes les notes de ces utilisateurs sur des films au budget connu ---
+  ?rn ex:user ?user ; ex:movie ?mn ; ex:rating ?note .
+  ?mn ex:budget ?bn .
+  FILTER(xsd:double(?bn) > 0)
+}
+GROUP BY ?profil
+ORDER BY ?profil

@@ -1,0 +1,46 @@
+```sparql
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+
+SELECT ?acteur ?nbAvis ?noteAutres ?noteGenerale
+WHERE {
+  {
+    SELECT ?acteur (COUNT(*) AS ?nbAvis) (AVG(?noteAutre) AS ?noteAutres)
+    WHERE {
+      ?rAutre schema:author ?user ;
+              schema:itemReviewed ?mlAutre ;
+              schema:reviewRating ?ratingAutre .
+      ?ratingAutre schema:ratingValue ?noteAutre .
+      ?mlAutre owl:sameAs ?filmAutre .
+      ?filmAutre schema:actor ?acteur .
+      FILTER EXISTS {
+        ?rAime schema:author ?user ;
+               schema:itemReviewed ?mlAime ;
+               schema:reviewRating ?ratingAime .
+        ?ratingAime schema:ratingValue ?noteAime .
+        FILTER (?noteAime >= 4)
+        ?mlAime owl:sameAs ?filmAime .
+        ?filmAime schema:actor ?acteur .
+        FILTER (?filmAime != ?filmAutre)
+      }
+    }
+    GROUP BY ?acteur
+  }
+  {
+    SELECT ?acteur (AVG(?noteG) AS ?noteGenerale)
+    WHERE {
+      ?filmG schema:actor ?acteur .
+      ?mlG owl:sameAs ?filmG .
+      ?rG schema:itemReviewed ?mlG ;
+          schema:reviewRating ?ratingG .
+      ?ratingG schema:ratingValue ?noteG .
+    }
+    GROUP BY ?acteur
+  }
+  FILTER (?nbAvis >= 20)
+}
+ORDER BY DESC(?nbAvis)
+LIMIT 50
+```
+
+Hypothèses : un film est considéré comme « aimé » si l'utilisateur lui a donné une note d'au moins 4, et les acteurs sont ceux des 10 premiers rôles (`schema:actor`). Pour chaque acteur, `noteAutres` est la moyenne des notes données par ces utilisateurs aux autres films de l'acteur (hors film aimé), et `noteGenerale` est la moyenne de toutes les notes de ses films, tous utilisateurs confondus, comme référence. Seuls les acteurs ayant au moins 20 avis sont retenus, et les 50 plus notés sont affichés.

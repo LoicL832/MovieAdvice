@@ -1,0 +1,50 @@
+{
+ "question": "Q1",
+ "forme": "precise",
+ "niveau": "N0",
+ "modele": "claude-opus-5-5",
+ "effort": "high",
+ "tentative": 1,
+ "date": "2026-11-29 13:43:10",
+ "llm_duree_s": 31.3,
+ "llm_erreur": null,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 1405,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 3619,
+  "output_tokens_details": {
+   "thinking_tokens": 1690
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 1405,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 3619,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 1405,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1405
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "corese_statut": "ok",
+ "corese_duree_s": 26.438134908676147,
+ "corese_lignes": 1,
+ "corese_diagnostic": null,
+ "dossier": "llm/runs/opus/N0/Q1_precise/tentative_1"
+}

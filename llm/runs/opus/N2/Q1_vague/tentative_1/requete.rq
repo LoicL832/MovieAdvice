@@ -1,0 +1,38 @@
+PREFIX schema: <http://schema.org/>
+PREFIX dbo:    <http://dbpedia.org/ontology/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?profil
+       (COUNT(?user)             AS ?nbUtilisateurs)
+       (AVG(?budgetMoyen)        AS ?budgetMoyenDuProfil)
+       (AVG(?partBlockbusters)   AS ?partMoyenneBlockbusters)
+       (AVG(?nbNotes)            AS ?nbNotesMoyenParUtilisateur)
+       (AVG(?noteMoyenne)        AS ?noteMoyenneDuProfil)
+WHERE {
+  {
+    SELECT ?user
+           (COUNT(?note)  AS ?nbNotes)
+           (AVG(?budget)  AS ?budgetMoyen)
+           (AVG(?note)    AS ?noteMoyenne)
+           (AVG(IF(?budget >= 100000000, 1.0, 0.0)) AS ?partBlockbusters)
+    WHERE {
+      ?review schema:author       ?user ;
+              schema:itemReviewed ?filmML ;
+              schema:reviewRating ?rating .
+      ?rating schema:ratingValue  ?note .
+      ?filmML owl:sameAs ?filmTMDB .
+      ?filmTMDB dbo:budget ?budget .
+      FILTER (?budget >= 10000)
+    }
+    GROUP BY ?user
+  }
+  FILTER (?nbNotes >= 10)
+  BIND (
+    IF(?budgetMoyen < 20000000, "1. petits budgets (moyenne < 20 M$)",
+      IF(?budgetMoyen < 50000000, "2. budgets moyens (20 à 50 M$)",
+        "3. gros budgets (moyenne >= 50 M$)"))
+    AS ?profil)
+}
+GROUP BY ?profil
+ORDER BY ?profil

@@ -1,0 +1,76 @@
+PREFIX schema: <http://schema.org/>
+PREFIX dbo:    <http://dbpedia.org/ontology/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+PREFIX mv:     <http://example.org/movieadvice/vocab#>
+
+SELECT ?profil
+       (COUNT(?user) AS ?nbUtilisateurs)
+       (SUM(?sommeNotes) / SUM(?nNotes) AS ?noteMoyenne)
+WHERE {
+  # ---- Statistiques par utilisateur (>= 20 notes de films au budget connu) ----
+  {
+    SELECT ?user
+           (COUNT(*) AS ?nNotes)
+           (SUM(?note) AS ?sommeNotes)
+           (SUM(IF(?cat = "petit", 1, 0)) AS ?nPetit)
+           (SUM(IF(?cat = "gros", 1, 0)) AS ?nGros)
+    WHERE {
+      ?review schema:author ?user ;
+              schema:itemReviewed ?filmML ;
+              schema:reviewRating ?rating .
+      ?rating schema:ratingValue ?note .
+      ?filmML owl:sameAs ?f .
+      {
+        # Catégorie de budget de chaque film TMDB (terciles de même effectif)
+        SELECT ?f ?cat WHERE {
+          {
+            SELECT ?f (COUNT(DISTINCT ?f2) AS ?rang) WHERE {
+              ?f  dbo:budget ?b .
+              ?f2 dbo:budget ?b2 .
+              FILTER(?b2 < ?b || (?b2 = ?b && STR(?f2) <= STR(?f)))
+            }
+            GROUP BY ?f
+          }
+          { SELECT (COUNT(DISTINCT ?x) AS ?nFilms) WHERE { ?x dbo:budget ?bx } }
+          BIND(IF(3 * (?rang - 1) < ?nFilms, "petit",
+               IF(3 * (?rang - 1) >= 2 * ?nFilms, "gros", "moyen")) AS ?cat)
+        }
+      }
+    }
+    GROUP BY ?user
+    HAVING (COUNT(*) >= 20)
+  }
+
+  # ---- Parts globales sur l'ensemble des notes de films au budget connu ----
+  {
+    SELECT (SUM(IF(?cat = "petit", 1, 0)) / COUNT(*) AS ?partPetitG)
+           (SUM(IF(?cat = "gros", 1, 0)) / COUNT(*) AS ?partGrosG)
+    WHERE {
+      ?review schema:itemReviewed ?filmML .
+      ?filmML owl:sameAs ?f .
+      {
+        SELECT ?f ?cat WHERE {
+          {
+            SELECT ?f (COUNT(DISTINCT ?f2) AS ?rang) WHERE {
+              ?f  dbo:budget ?b .
+              ?f2 dbo:budget ?b2 .
+              FILTER(?b2 < ?b || (?b2 = ?b && STR(?f2) <= STR(?f)))
+            }
+            GROUP BY ?f
+          }
+          { SELECT (COUNT(DISTINCT ?x) AS ?nFilms) WHERE { ?x dbo:budget ?bx } }
+          BIND(IF(3 * (?rang - 1) < ?nFilms, "petit",
+               IF(3 * (?rang - 1) >= 2 * ?nFilms, "gros", "moyen")) AS ?cat)
+        }
+      }
+    }
+  }
+
+  BIND(?nPetit / ?nNotes AS ?partPetitU)
+  BIND(?nGros  / ?nNotes AS ?partGrosU)
+  BIND(IF(?partGrosU - ?partGrosG >= 0.25, "gros budgets",
+       IF(?partPetitU - ?partPetitG >= 0.25, "petits budgets", "mixte")) AS ?profil)
+}
+GROUP BY ?profil
+ORDER BY ?profil

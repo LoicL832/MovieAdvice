@@ -1,0 +1,42 @@
+```sparql
+PREFIX schema: <http://schema.org/>
+PREFIX dbo:    <http://dbpedia.org/ontology/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?profil
+       (COUNT(?user)             AS ?nbUtilisateurs)
+       (AVG(?budgetMoyen)        AS ?budgetMoyenDuProfil)
+       (AVG(?partBlockbusters)   AS ?partMoyenneBlockbusters)
+       (AVG(?nbNotes)            AS ?nbNotesMoyenParUtilisateur)
+       (AVG(?noteMoyenne)        AS ?noteMoyenneDuProfil)
+WHERE {
+  {
+    SELECT ?user
+           (COUNT(?note)  AS ?nbNotes)
+           (AVG(?budget)  AS ?budgetMoyen)
+           (AVG(?note)    AS ?noteMoyenne)
+           (AVG(IF(?budget >= 100000000, 1.0, 0.0)) AS ?partBlockbusters)
+    WHERE {
+      ?review schema:author       ?user ;
+              schema:itemReviewed ?filmML ;
+              schema:reviewRating ?rating .
+      ?rating schema:ratingValue  ?note .
+      ?filmML owl:sameAs ?filmTMDB .
+      ?filmTMDB dbo:budget ?budget .
+      FILTER (?budget >= 10000)
+    }
+    GROUP BY ?user
+  }
+  FILTER (?nbNotes >= 10)
+  BIND (
+    IF(?budgetMoyen < 20000000, "1. petits budgets (moyenne < 20 M$)",
+      IF(?budgetMoyen < 50000000, "2. budgets moyens (20 à 50 M$)",
+        "3. gros budgets (moyenne >= 50 M$)"))
+    AS ?profil)
+}
+GROUP BY ?profil
+ORDER BY ?profil
+```
+
+Pour chaque utilisateur, je calcule le budget moyen des films qu'il a notés, puis je le classe dans l'un de trois profils (moins de 20 M$, de 20 à 50 M$, 50 M$ et plus). Pour chaque profil, la requête donne aussi la part de blockbusters (budget d'au moins 100 M$), le nombre de notes et la note moyenne. Seules les notes de films au budget connu sont prises en compte, en écartant les budgets inférieurs à 10 000 $ (probablement erronés), et seuls les utilisateurs ayant au moins 10 notes de ce type sont classés ; ces seuils sont arbitraires et peuvent être ajustés.

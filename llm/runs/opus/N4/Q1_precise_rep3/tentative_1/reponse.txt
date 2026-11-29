@@ -1,0 +1,93 @@
+```sparql
+PREFIX schema: <http://schema.org/>
+PREFIX dbo:    <http://dbpedia.org/ontology/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?profil (COUNT(?u) AS ?nbUtilisateurs) (SUM(?sommeNotes) / SUM(?nbNotes) AS ?noteMoyenne)
+WHERE {
+  # ---------- Agrégats par utilisateur ----------
+  {
+    SELECT ?u (COUNT(?review) AS ?nbNotes)
+           (SUM(IF(?cat = "petit", 1.0, 0.0)) AS ?nbPetit)
+           (SUM(IF(?cat = "gros", 1.0, 0.0)) AS ?nbGros)
+           (SUM(?note) AS ?sommeNotes)
+    WHERE {
+      {
+        SELECT ?filmTMDB ?cat
+        WHERE {
+          { SELECT (COUNT(?fN) AS ?n) WHERE { ?fN dbo:budget ?bN } }
+          {
+            SELECT ?b (COUNT(?fInf) AS ?nbInf)
+            WHERE {
+              { SELECT DISTINCT ?b WHERE { ?fD dbo:budget ?b } }
+              OPTIONAL { ?fInf dbo:budget ?bInf . FILTER (?bInf < ?b) }
+            }
+            GROUP BY ?b
+          }
+          {
+            SELECT ?filmTMDB ?b (COUNT(?fEg) AS ?nbEgaux)
+            WHERE {
+              ?filmTMDB dbo:budget ?b .
+              OPTIONAL { ?fEg dbo:budget ?b . FILTER (STR(?fEg) < STR(?filmTMDB)) }
+            }
+            GROUP BY ?filmTMDB ?b
+          }
+          BIND (?nbInf + ?nbEgaux AS ?rang)
+          BIND (IF(3 * ?rang < ?n, "petit", IF(3 * ?rang >= 2 * ?n, "gros", "moyen")) AS ?cat)
+        }
+      }
+      ?filmML owl:sameAs ?filmTMDB .
+      ?review schema:itemReviewed ?filmML .
+      ?review schema:author ?u .
+      ?review schema:reviewRating ?rating .
+      ?rating schema:ratingValue ?note .
+    }
+    GROUP BY ?u
+  }
+  FILTER (?nbNotes >= 20)
+
+  # ---------- Parts globales (toutes les notes de films au budget connu) ----------
+  {
+    SELECT (SUM(IF(?cat = "petit", 1.0, 0.0)) / COUNT(?review) AS ?partPetitGlobale)
+           (SUM(IF(?cat = "gros", 1.0, 0.0)) / COUNT(?review) AS ?partGrosGlobale)
+    WHERE {
+      {
+        SELECT ?filmTMDB ?cat
+        WHERE {
+          { SELECT (COUNT(?fN) AS ?n) WHERE { ?fN dbo:budget ?bN } }
+          {
+            SELECT ?b (COUNT(?fInf) AS ?nbInf)
+            WHERE {
+              { SELECT DISTINCT ?b WHERE { ?fD dbo:budget ?b } }
+              OPTIONAL { ?fInf dbo:budget ?bInf . FILTER (?bInf < ?b) }
+            }
+            GROUP BY ?b
+          }
+          {
+            SELECT ?filmTMDB ?b (COUNT(?fEg) AS ?nbEgaux)
+            WHERE {
+              ?filmTMDB dbo:budget ?b .
+              OPTIONAL { ?fEg dbo:budget ?b . FILTER (STR(?fEg) < STR(?filmTMDB)) }
+            }
+            GROUP BY ?filmTMDB ?b
+          }
+          BIND (?nbInf + ?nbEgaux AS ?rang)
+          BIND (IF(3 * ?rang < ?n, "petit", IF(3 * ?rang >= 2 * ?n, "gros", "moyen")) AS ?cat)
+        }
+      }
+      ?filmML owl:sameAs ?filmTMDB .
+      ?review schema:itemReviewed ?filmML .
+    }
+  }
+
+  BIND (?nbPetit / ?nbNotes AS ?partPetit)
+  BIND (?nbGros / ?nbNotes AS ?partGros)
+  BIND (IF(?partGros - ?partGrosGlobale >= 0.25, "gros budgets",
+           IF(?partPetit - ?partPetitGlobale >= 0.25, "petits budgets", "mixte")) AS ?profil)
+}
+GROUP BY ?profil
+ORDER BY ?profil
+```
+
+Les terciles reposent sur le rang de chaque film. Ce rang compte les films de budget strictement inférieur, puis départage les ex æquo par l'ordre de leur IRI, ce qui donne trois catégories d'effectif exactement égal malgré les nombreux budgets identiques. Le seuil de 20 porte sur le nombre de notes de l'utilisateur sur des films au budget connu. Un doublon MovieLens pointant vers le même film TMDB compte donc deux fois. « Dépasser d'au moins 25 points » est traduit par un écart ≥ 0,25, et la note moyenne d'un profil est la moyenne de toutes les notes de ses utilisateurs (somme des notes / nombre de notes), pas la moyenne des moyennes individuelles.

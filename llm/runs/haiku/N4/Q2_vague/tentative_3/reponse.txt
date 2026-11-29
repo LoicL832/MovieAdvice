@@ -1,0 +1,44 @@
+```sparql
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+
+SELECT ?acteur ?nom ?nbAvis ?noteAutres ?noteGenerale
+WHERE {
+  {
+    SELECT ?acteur
+           (SUM(?cnt) AS ?nbAvis)
+           (SUM(?somme) AS ?sommeAutres)
+           (SUM(?nAll) AS ?nTous)
+           (SUM(?sAll) AS ?sTous)
+    WHERE {
+      {
+        SELECT ?user ?acteur
+               (COUNT(*) AS ?nAll)
+               (SUM(?n) AS ?sAll)
+               (SUM(IF(?n >= 4, 1, 0)) AS ?nLik)
+               (SUM(IF(?n >= 4, ?n, 0)) AS ?sLik)
+        WHERE {
+          ?filmAll schema:actor ?acteur .
+          ?mlAll owl:sameAs ?filmAll .
+          ?r schema:itemReviewed ?mlAll ;
+             schema:author ?user ;
+             schema:reviewRating ?rt .
+          ?rt schema:ratingValue ?n .
+        }
+        GROUP BY ?user ?acteur
+      }
+      BIND (IF(?nLik >= 1, ?nAll - ?nLik, 0) + IF(?nLik >= 2, ?nLik, 0) AS ?cnt)
+      BIND (IF(?nLik >= 1, ?sAll - ?sLik, 0) + IF(?nLik >= 2, ?sLik, 0) AS ?somme)
+    }
+    GROUP BY ?acteur
+  }
+  FILTER (?nbAvis >= 20)
+  OPTIONAL { ?acteur schema:name ?nom . }
+  BIND (?sommeAutres / ?nbAvis AS ?noteAutres)
+  BIND (?sTous / ?nTous AS ?noteGenerale)
+}
+ORDER BY DESC(?nbAvis)
+LIMIT 50
+```
+
+Hypothèses : un film est « aimé » si sa note est ≥ 4 ; pour chaque acteur, on ne retient que les notes que des utilisateurs ayant aimé un autre film avec cet acteur ont données à ses films, le film aimé servant de référence étant exclu de la comparaison. `noteAutres` est la moyenne de ces notes, `noteGenerale` la moyenne de toutes les notes de films avec cet acteur, et seuls les acteurs avec au moins 20 avis sont gardés. La requête n'utilise que des agrégats sur une seule passe (pas de jointure entre utilisateurs) pour limiter le temps d'exécution, mais je ne l'ai pas exécutée dans Corese : le respect de la limite de 5 minutes reste à vérifier.

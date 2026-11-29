@@ -1,0 +1,31 @@
+```sparql
+PREFIX schema: <http://schema.org/>
+
+SELECT ?titre ?nbNotes ?noteMoyenne ?variance ?genres
+WHERE {
+  {
+    SELECT ?filmML (COUNT(?note) AS ?nbNotes) (AVG(?note) AS ?noteMoyenne)
+           (AVG(?note * ?note) - AVG(?note) * AVG(?note) AS ?variance)
+    WHERE {
+      ?review schema:itemReviewed ?filmML .
+      ?review schema:reviewRating ?rating .
+      ?rating schema:ratingValue ?note .
+    }
+    GROUP BY ?filmML
+    HAVING (COUNT(?note) >= 50)
+  }
+  ?filmML schema:name ?titre .
+  OPTIONAL {
+    SELECT ?filmML (GROUP_CONCAT(?nomGenre; separator=", ") AS ?genres)
+    WHERE {
+      ?filmML schema:genre ?g .
+      ?g schema:name ?nomGenre .
+    }
+    GROUP BY ?filmML
+  }
+}
+ORDER BY DESC(?variance)
+LIMIT 20
+```
+
+Hypothèses : « diviser » est mesuré par la variance des notes, car l'écart-type n'est pas disponible dans Corese, et la variance suffit pour classer. Pour éviter les films aux avis peu nombreux, seuls ceux avec au moins 50 notes sont retenus, et le seuil de 50 est un choix arbitraire. Les points communs sont représentés par la liste des genres MovieLens du film, qui sont affichés pour comparer les 20 films les plus clivants.

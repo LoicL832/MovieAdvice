@@ -1,0 +1,77 @@
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX mv:     <http://example.org/movieadvice/vocab#>
+
+SELECT (COUNT(*) AS ?nbPairesAAime)
+       (AVG(?bAime) AS ?tauxObserve)
+       (AVG(?tauxAimeUser) AS ?tauxAttendu)
+       ((AVG(?bAime) - AVG(?tauxAimeUser)) AS ?ecart)
+WHERE {
+  # Moyenne de l'utilisateur et part de ses notes « aimées » (sur toutes ses notes MovieLens)
+  {
+    SELECT ?u ?moy (AVG(IF(?n - ?moy >= 0.5, 1.0, 0.0)) AS ?tauxAimeUser)
+    WHERE {
+      {
+        SELECT ?u (AVG(?n0) AS ?moy)
+        WHERE {
+          ?r0 schema:author ?u ;
+              schema:reviewRating ?rt0 .
+          ?rt0 schema:ratingValue ?n0 .
+        }
+        GROUP BY ?u
+      }
+      ?r schema:author ?u ;
+         schema:reviewRating ?rt .
+      ?rt schema:ratingValue ?n .
+    }
+    GROUP BY ?u ?moy
+  }
+
+  # Film A (TMDB) noté par l'utilisateur
+  {
+    SELECT ?u ?fA (AVG(?nA) AS ?noteA)
+    WHERE {
+      ?rA schema:author ?u ;
+          schema:itemReviewed ?mlA ;
+          schema:reviewRating ?rtA .
+      ?rtA schema:ratingValue ?nA .
+      ?mlA owl:sameAs ?fA .
+    }
+    GROUP BY ?u ?fA
+  }
+  FILTER (?noteA - ?moy >= 0.5)
+
+  # Paires ordonnées de films TMDB distincts partageant un acteur principal,
+  # sans saga commune ni réalisateur commun
+  {
+    SELECT DISTINCT ?fA ?fB
+    WHERE {
+      ?fA mv:casting ?roleA .
+      ?roleA schema:actor ?p ;
+             mv:castOrder ?ordA .
+      FILTER (?ordA < 3)
+      ?fB mv:casting ?roleB .
+      ?roleB schema:actor ?p ;
+             mv:castOrder ?ordB .
+      FILTER (?ordB < 3)
+      FILTER (?fA != ?fB)
+      FILTER NOT EXISTS { ?fA schema:isPartOf ?saga . ?fB schema:isPartOf ?saga . }
+      FILTER NOT EXISTS { ?fA schema:director ?d . ?fB schema:director ?d . }
+    }
+  }
+
+  # Film B (TMDB) noté par le même utilisateur
+  {
+    SELECT ?u ?fB (AVG(?nB) AS ?noteB)
+    WHERE {
+      ?rB schema:author ?u ;
+          schema:itemReviewed ?mlB ;
+          schema:reviewRating ?rtB .
+      ?rtB schema:ratingValue ?nB .
+      ?mlB owl:sameAs ?fB .
+    }
+    GROUP BY ?u ?fB
+  }
+
+  BIND (IF(?noteB - ?moy >= 0.5, 1.0, 0.0) AS ?bAime)
+}

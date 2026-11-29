@@ -1,0 +1,81 @@
+```sparql
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX mv:     <http://example.org/movieadvice/vocab#>
+
+SELECT ?nbPaires ?tauxObserve ?tauxAttendu (?tauxObserve - ?tauxAttendu AS ?ecart)
+WHERE {
+  {
+    SELECT (COUNT(*) AS ?nbPaires) (AVG(?aimeB) AS ?tauxObserve) (AVG(?pu) AS ?tauxAttendu)
+    WHERE {
+      {
+        SELECT DISTINCT ?u ?A ?B ?aimeB ?pu
+        WHERE {
+          # moyenne de toutes les notes MovieLens de l'utilisateur
+          {
+            SELECT ?u (AVG(?n0) AS ?moy)
+            WHERE {
+              ?r0 schema:author ?u ; schema:reviewRating ?t0 .
+              ?t0 schema:ratingValue ?n0 .
+            }
+            GROUP BY ?u
+          }
+
+          # part des notes aimées de l'utilisateur, sur toutes ses notes
+          {
+            SELECT ?u (AVG(IF(?n1 - ?m1 >= 0.5, 1.0, 0.0)) AS ?pu)
+            WHERE {
+              {
+                SELECT ?u (AVG(?n2) AS ?m1)
+                WHERE {
+                  ?r2 schema:author ?u ; schema:reviewRating ?t2 .
+                  ?t2 schema:ratingValue ?n2 .
+                }
+                GROUP BY ?u
+              }
+              ?r1 schema:author ?u ; schema:reviewRating ?t1 .
+              ?t1 schema:ratingValue ?n1 .
+            }
+            GROUP BY ?u
+          }
+
+          # A : film TMDB noté par u, et aimé (note centrée >= 0.5)
+          ?rA schema:author ?u ; schema:itemReviewed ?mlA ; schema:reviewRating ?tA .
+          ?tA schema:ratingValue ?nA .
+          FILTER (?nA - ?moy >= 0.5)
+          ?mlA owl:sameAs ?A .
+
+          # acteur principal ?p (castOrder < 3) commun à A et B
+          ?A mv:casting ?roleA .
+          ?roleA mv:castOrder ?oA .
+          FILTER (?oA < 3)
+          ?roleA schema:actor ?p .
+          ?roleB schema:actor ?p .
+          ?roleB mv:castOrder ?oB .
+          FILTER (?oB < 3)
+          ?B mv:casting ?roleB .
+          FILTER (?A != ?B)
+
+          # B : film TMDB différent, noté par u
+          ?rB schema:author ?u ; schema:itemReviewed ?mlB .
+          ?mlB owl:sameAs ?B .
+
+          # exclusions : même saga, ou au moins un réalisateur commun
+          FILTER NOT EXISTS { ?A schema:isPartOf ?s . ?B schema:isPartOf ?s }
+          FILTER NOT EXISTS { ?A schema:director ?d . ?B schema:director ?d }
+
+          # B est-il aimé par u ?
+          BIND (IF(EXISTS {
+                    ?rB2 schema:author ?u ; schema:itemReviewed ?mlB2 ; schema:reviewRating ?tB2 .
+                    ?mlB2 owl:sameAs ?B .
+                    ?tB2 schema:ratingValue ?nB2 .
+                    FILTER (?nB2 - ?moy >= 0.5)
+                  }, 1.0, 0.0) AS ?aimeB)
+        }
+      }
+    }
+  }
+}
+```
+
+Hypothèses : un film est « aimé » si sa note moins la moyenne de l'utilisateur vaut au moins 0,5, et un film TMDB ayant plusieurs notes (doublons MovieLens) est compté aimé si l'une de ces notes l'est. Le taux attendu est la moyenne, sur les paires retenues, de la part de notes aimées de l'utilisateur sur l'ensemble de ses notes MovieLens, et chaque paire n'est comptée qu'une fois (`DISTINCT`). L'écart est le taux observé moins le taux attendu.

@@ -1,0 +1,80 @@
+PREFIX schema: <http://schema.org/>
+PREFIX dbo:    <http://dbpedia.org/ontology/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?profil
+       (COUNT(?user) AS ?nbUtilisateurs)
+       ((SUM(?sommeNotes) / SUM(?nbNotes)) AS ?noteMoyenne)
+WHERE {
+  # ---- Statistiques par utilisateur (au moins 20 notes sur des films au budget connu)
+  {
+    SELECT ?user
+           (COUNT(?note) AS ?nbNotes)
+           (SUM(?note) AS ?sommeNotes)
+           (SUM(IF(?cat = "petit", 1, 0)) AS ?nbPetit)
+           (SUM(IF(?cat = "gros", 1, 0)) AS ?nbGros)
+    WHERE {
+      {
+        SELECT ?f ?cat
+        WHERE {
+          { SELECT (COUNT(DISTINCT ?fx) AS ?n) WHERE { ?fx dbo:budget ?bx . } }
+          {
+            SELECT ?f (COUNT(DISTINCT ?f2) AS ?rang)
+            WHERE {
+              ?f  dbo:budget ?b .
+              ?f2 dbo:budget ?b2 .
+              FILTER (?b2 < ?b || (?b2 = ?b && STR(?f2) <= STR(?f)))
+            }
+            GROUP BY ?f
+          }
+          BIND (IF(3 * ?rang <= ?n, "petit",
+                IF(3 * ?rang > 2 * ?n, "gros", "moyen")) AS ?cat)
+        }
+      }
+      ?filmML owl:sameAs ?f .
+      ?review schema:itemReviewed ?filmML ;
+              schema:author ?user ;
+              schema:reviewRating ?rating .
+      ?rating schema:ratingValue ?note .
+    }
+    GROUP BY ?user
+    HAVING (COUNT(?note) >= 20)
+  }
+
+  # ---- Parts globales (toutes les notes de films au budget connu)
+  {
+    SELECT ((SUM(IF(?cat = "petit", 1, 0)) / COUNT(?note)) AS ?partPetitGlobale)
+           ((SUM(IF(?cat = "gros", 1, 0)) / COUNT(?note)) AS ?partGrosGlobale)
+    WHERE {
+      {
+        SELECT ?f ?cat
+        WHERE {
+          { SELECT (COUNT(DISTINCT ?fx) AS ?n) WHERE { ?fx dbo:budget ?bx . } }
+          {
+            SELECT ?f (COUNT(DISTINCT ?f2) AS ?rang)
+            WHERE {
+              ?f  dbo:budget ?b .
+              ?f2 dbo:budget ?b2 .
+              FILTER (?b2 < ?b || (?b2 = ?b && STR(?f2) <= STR(?f)))
+            }
+            GROUP BY ?f
+          }
+          BIND (IF(3 * ?rang <= ?n, "petit",
+                IF(3 * ?rang > 2 * ?n, "gros", "moyen")) AS ?cat)
+        }
+      }
+      ?filmML owl:sameAs ?f .
+      ?review schema:itemReviewed ?filmML ;
+              schema:reviewRating ?rating .
+      ?rating schema:ratingValue ?note .
+    }
+  }
+
+  BIND (?nbPetit / ?nbNotes AS ?partPetit)
+  BIND (?nbGros  / ?nbNotes AS ?partGros)
+  BIND (IF(?partGros - ?partGrosGlobale >= 0.25, "gros budgets",
+        IF(?partPetit - ?partPetitGlobale >= 0.25, "petits budgets", "mixte")) AS ?profil)
+}
+GROUP BY ?profil
+ORDER BY ?profil

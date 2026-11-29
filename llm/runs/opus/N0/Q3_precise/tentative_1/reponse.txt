@@ -1,0 +1,27 @@
+```sparql
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+PREFIX tmdb: <http://example.org/tmdb/>
+PREFIX ml:   <http://example.org/movielens/>
+
+SELECT ?film
+       (SAMPLE(?titre) AS ?title)
+       (COUNT(?note) AS ?nbNotes)
+       (AVG(?note) AS ?noteMoyenne)
+       ((SUM(?note * ?note) - COUNT(?note) * AVG(?note) * AVG(?note))
+          / (COUNT(?note) - 1) AS ?variance)
+WHERE {
+  ?film a tmdb:Movie ;
+        tmdb:title ?titre .
+  ?rating a ml:Rating ;
+          ml:movie ?film ;
+          ml:rating ?valeur .
+  BIND(xsd:decimal(?valeur) AS ?note)
+}
+GROUP BY ?film
+HAVING (COUNT(?note) >= 30 && AVG(?note) >= 3 && AVG(?note) <= 4)
+ORDER BY DESC(?variance)
+LIMIT 10
+```
+
+Je n'ai pas trouvé de schéma dans l'environnement : le vocabulaire est donc supposé. Les films sont de type `tmdb:Movie` avec un `tmdb:title`, et les notes sont des `ml:Rating` reliées par `ml:movie` et `ml:rating`. Il faut adapter les IRI au graphe réel. SPARQL 1.1 n'a pas de fonction racine carrée : je renvoie donc la **variance d'échantillon**, (Σx² − n·x̄²)/(n−1), dont le tri donne le même classement que l'écart-type (racine de la variance), et les seuils « ≥ 30 notes » et « moyenne entre 3 et 4 bornes incluses » sont appliqués dans le `HAVING`.

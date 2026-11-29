@@ -1,0 +1,42 @@
+```sparql
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+
+SELECT ?titre ?nbNotes ?noteMoyenne ?variance ?ecartType
+WHERE {
+  {
+    SELECT ?filmTMDB
+           (COUNT(?note)       AS ?nbNotes)
+           (AVG(?note)         AS ?noteMoyenne)
+           (AVG(?note * ?note) AS ?moyCarres)
+    WHERE {
+      ?review schema:itemReviewed ?filmML .
+      ?filmML owl:sameAs ?filmTMDB .
+      ?review schema:reviewRating ?rating .
+      ?rating schema:ratingValue ?note .
+    }
+    GROUP BY ?filmTMDB
+  }
+  FILTER (?nbNotes >= 30 && ?noteMoyenne >= 3 && ?noteMoyenne <= 4)
+
+  # Variance de population : E[X²] - E[X]²
+  BIND (?moyCarres - ?noteMoyenne * ?noteMoyenne AS ?variance)
+
+  # Écart-type approché par la méthode de Newton (pas de racine carrée dans Corese)
+  BIND ((?variance + 1) / 2              AS ?s0)
+  BIND ((?s0 + ?variance / ?s0) / 2      AS ?s1)
+  BIND ((?s1 + ?variance / ?s1) / 2      AS ?s2)
+  BIND ((?s2 + ?variance / ?s2) / 2      AS ?s3)
+  BIND ((?s3 + ?variance / ?s3) / 2      AS ?s4)
+  BIND ((?s4 + ?variance / ?s4) / 2      AS ?s5)
+  BIND ((?s5 + ?variance / ?s5) / 2      AS ?ecartType)
+
+  ?filmTMDB schema:name ?titre .
+}
+ORDER BY DESC(?variance) ?titre
+LIMIT 10
+```
+
+Les notes sont regroupées par film TMDB. Si deux films MovieLens sont des doublons d'un même film TMDB, leurs notes sont donc cumulées. La condition « au moins 30 notes » s'applique à ce total.
+
+J'ai calculé la variance de population avec AVG(x²) − AVG(x)², et le classement suit cette variance, ce qui revient à classer selon l'écart-type. L'écart-type est approché par six itérations de Newton, puisque Corese ne propose aucune racine carrée. Pour des variances entre 0 et environ 5, la précision est de l'ordre de 10⁻⁶.

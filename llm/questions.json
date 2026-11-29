@@ -1,0 +1,54 @@
+{
+  "_description": "Questions soumises au prototype NL -> SPARQL. Chaque question existe en formulation vague (comme un utilisateur la poserait) et précise (avec les définitions de la méthode). La formulation précise est vérifiée automatiquement : toutes les valeurs attendues doivent apparaître dans le résultat (tolérance indiquée ; un taux peut être donné en % ou en fraction), et pour Q3 les titres attendus sont comptés. La formulation vague est évaluée qualitativement (exécution, résultat non vide, jointure owl:sameAs, choix des seuils).",
+  "questions": [
+    {
+      "id": "Q1",
+      "theme": "profils d'utilisateurs selon le budget",
+      "vague": "Existe-t-il des profils d'utilisateurs selon le budget des films qu'ils notent ?",
+      "precise": "On s'intéresse aux films TMDB dont le budget est connu. Répartis ces films en trois catégories de budget de même effectif (terciles) : petit, moyen et gros budget. Pour chaque utilisateur MovieLens ayant noté au moins 20 films de budget connu, calcule la part de ses notes qui portent sur des petits budgets et la part qui portent sur des gros budgets. Calcule aussi ces deux parts sur l'ensemble des notes (de films au budget connu). Un utilisateur a le profil « gros budgets » si sa part de gros budgets dépasse la part globale de gros budgets d'au moins 25 points de pourcentage ; sinon le profil « petits budgets » si sa part de petits budgets dépasse la part globale de petits budgets d'au moins 25 points ; sinon le profil « mixte ». Donne, pour chaque profil, le nombre d'utilisateurs et la note moyenne de toutes leurs notes sur des films au budget connu.",
+      "reference": ["queries/q1_2_seuils_terciles.rq", "queries/q1_4_profils.rq"],
+      "verification": {
+        "valeurs": [
+          {"nom": "utilisateurs gros budgets", "valeur": 57, "tolerance": 0},
+          {"nom": "utilisateurs mixte", "valeur": 512, "tolerance": 0},
+          {"nom": "utilisateurs petits budgets", "valeur": 28, "tolerance": 0},
+          {"nom": "note moyenne gros budgets", "valeur": 3.7748, "tolerance": 0.005},
+          {"nom": "note moyenne mixte", "valeur": 3.4788, "tolerance": 0.005},
+          {"nom": "note moyenne petits budgets", "valeur": 3.8930, "tolerance": 0.005}
+        ]
+      },
+      "difficulte": "Les terciles demandent deux seuils de budget que SPARQL ne peut pas obtenir par un OFFSET calculé ; la référence les calcule en deux requêtes (q1_2 puis q1_4)."
+    },
+    {
+      "id": "Q2",
+      "theme": "fidélité aux acteurs",
+      "vague": "Un utilisateur qui a aimé un film avec un acteur aime-t-il aussi les autres films de cet acteur ?",
+      "precise": "La note centrée d'une note est la note moins la moyenne de toutes les notes MovieLens de son utilisateur ; un film est aimé par un utilisateur si sa note centrée est supérieure ou égale à +0,5. Un acteur principal d'un film TMDB est un acteur dont l'ordre au générique (mv:castOrder) est inférieur à 3. Pour chaque utilisateur, forme toutes les paires ordonnées (A, B) de deux films TMDB différents qu'il a notés et qui ont au moins un acteur principal en commun (une paire compte une seule fois même s'ils en partagent plusieurs). Retire les paires où A et B appartiennent à la même saga ou ont au moins un réalisateur en commun. Parmi les paires restantes où A est aimé : le taux observé est la part des paires où B est aussi aimé ; le taux attendu est la moyenne, sur ces mêmes paires, de la part des films aimés par l'utilisateur (sur toutes ses notes). Donne le nombre de paires où A est aimé, le taux observé, le taux attendu et l'écart entre les deux.",
+      "reference": ["queries/q2_2_taux_global.rq"],
+      "verification": {
+        "valeurs": [
+          {"nom": "paires où A est aimé", "valeur": 137178, "tolerance": 0, "alternatives": [137154],
+           "raison_alternative": "137 154 = paires de films TMDB distincts (lecture littérale de la question) ; la référence q2_2 compte des paires de notes, et l'utilisateur 111 a noté les deux entrées MovieLens du même film TMDB (Confessions of a Dangerous Mind), soit 24 paires comptées deux fois."},
+          {"nom": "taux observé (%)", "valeur": 37.27, "tolerance": 0.1, "pourcentage": true},
+          {"nom": "taux attendu (%)", "valeur": 34.00, "tolerance": 0.1, "pourcentage": true},
+          {"nom": "écart (points)", "valeur": 3.27, "tolerance": 0.1, "pourcentage": true}
+        ]
+      },
+      "difficulte": "Jointure en paires de films par utilisateur et par acteur (environ 500 000 paires), note centrée par sous-requête, exclusions par FILTER NOT EXISTS ; une requête mal ordonnée dépasse la limite de temps."
+    },
+    {
+      "id": "Q3",
+      "theme": "films qui divisent",
+      "vague": "Quels films divisent le plus les utilisateurs, et qu'ont-ils en commun ?",
+      "precise": "Parmi les films TMDB qui ont au moins 30 notes MovieLens et dont la note moyenne est comprise entre 3 et 4 (bornes incluses), quels sont les 10 films dont les notes sont les plus dispersées, c'est-à-dire qui ont l'écart-type des notes le plus élevé ? Donne pour chacun le titre, le nombre de notes, la note moyenne et l'écart-type (ou la variance).",
+      "reference": ["queries/q3_2_top_clivants.rq"],
+      "verification": {
+        "titres": ["The Thin Red Line", "The Girl with the Dragon Tattoo", "First Knight", "Saw", "Akira",
+                   "American Pie 2", "Austin Powers: The Spy Who Shagged Me", "Conan the Barbarian",
+                   "West Side Story", "Scream"],
+        "titres_minimum": 9
+      },
+      "difficulte": "Pas d'écart-type en SPARQL : il faut passer par la variance ; le filtre sur le nombre de notes et la moyenne doit précéder le classement."
+    }
+  ]
+}

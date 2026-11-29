@@ -1,0 +1,44 @@
+```sparql
+PREFIX ex:  <http://example.org/movies#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?profil
+       (COUNT(?user)        AS ?nbUtilisateurs)
+       (AVG(?budgetMoyen)   AS ?budgetMoyenDuProfil)
+       (MIN(?budgetMoyen)   AS ?budgetMoyenMin)
+       (MAX(?budgetMoyen)   AS ?budgetMoyenMax)
+       (AVG(?nbFilmsNotes)  AS ?nbFilmsNotesMoyen)
+       (AVG(?noteMoyenne)   AS ?noteMoyenneDuProfil)
+WHERE {
+  {
+    SELECT ?user
+           (AVG(xsd:decimal(?budget))   AS ?budgetMoyen)
+           (COUNT(DISTINCT ?movie)      AS ?nbFilmsNotes)
+           (AVG(xsd:decimal(?score))    AS ?noteMoyenne)
+    WHERE {
+      ?rating a ex:Rating ;
+              ex:user  ?user ;
+              ex:movie ?movie ;
+              ex:score ?score .
+      ?movie  ex:budget ?budget .
+      FILTER (xsd:decimal(?budget) > 0)
+    }
+    GROUP BY ?user
+    HAVING (COUNT(DISTINCT ?movie) >= 5)
+  }
+  BIND (
+    IF(?budgetMoyen < 10000000,
+       "1 - Petits budgets (< 10 M$)",
+       IF(?budgetMoyen < 50000000,
+          "2 - Budgets moyens (10-50 M$)",
+          "3 - Gros budgets (>= 50 M$)"))
+    AS ?profil)
+}
+GROUP BY ?profil
+ORDER BY ?profil
+```
+
+**Hypothèses :**
+1. Le schéma du graphe n'étant pas fourni, j'ai supposé un vocabulaire `ex:`. Une notation y est une ressource `ex:Rating` reliée à `ex:user`, `ex:movie` et `ex:score`, et chaque film porte un `ex:budget` en dollars. Ces noms sont à adapter au graphe réel.
+2. Un « profil » est défini par le budget moyen des films notés par un utilisateur. Il est réparti en trois classes avec des seuils arbitraires de 10 M$ et 50 M$. Seuls les utilisateurs ayant noté au moins 5 films avec un budget connu et non nul sont retenus.
+3. Pour chaque profil, la requête donne le nombre d'utilisateurs, la dispersion du budget moyen, le nombre de films notés et la note moyenne. Cela permet de juger si des profils distincts existent réellement.

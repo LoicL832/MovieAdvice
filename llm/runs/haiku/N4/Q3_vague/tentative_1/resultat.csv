@@ -1,0 +1,22 @@
+titre,nbNotes,noteMoyenne,variance,genres
+The Blair Witch Project,64,2.796875,1.857177734375,"Drama, Horror, Thriller"
+First Knight,54,3.0833333333333335,1.65509259259259052777777777777775,"Action, Drama, Romance"
+Austin Powers: The Spy Who Shagged Me,121,3.1983471074380163,1.46479065637593221896045352093431,"Action, Adventure, Comedy"
+Scream,70,3.2,1.41,"Comedy, Horror, Mystery, Thriller"
+Moulin Rouge,55,3.590909090909091,1.409917355371900628099173553719,"Drama, Music, Romance"
+Mars Attacks!,86,3.0930232558139537,1.37506760411032952915089237425631,"Action, Comedy, Science Fiction"
+The Nutty Professor,82,2.731707317073171,1.360945865556213998810232004759,"Comedy, Fantasy, Romance, Science Fiction"
+The Cable Guy,54,2.8055555555555554,1.35570987654320989753086419753084,"Comedy, Thriller"
+Scary Movie,50,2.92,1.3436,"Comedy, Horror"
+Rushmore,56,3.544642857142857,1.314971301020409461734693877551,"Comedy, Drama"
+The Matrix Revolutions,79,3.151898734177215,1.293382470757891775676974843775,"Action, Adventure, Science Fiction, Thriller"
+Sense and Sensibility,67,3.7761194029850746,1.29316106036979177607484963243484,"Drama, Romance"
+The Mummy,87,3.1206896551724137,1.29290527150217967502972651605231,"Action, Adventure, Comedy, Fantasy, Horror, Thriller"
+Borat: Cultural Learnings of America for Make Benefit Glorious Nation of Kazakhstan,65,3.3461538461538463,1.28402366863905150710059171597631,Comedy
+The Big Lebowski,106,3.9245283018867925,1.28203987184051087148451406194375,"Comedy, Crime"
+Star Wars: Episode II - Attack of the Clones,92,3.157608695652174,1.271355151228733388468809073724,"Action, Adventure, Science Fiction"
+Natural Born Killers,92,3.233695652173913,1.252451559546314472117202268431,"Action, Crime, Thriller"
+Space Jam,53,2.707547169811321,1.249377002491989684941260234959,"Adventure, Animation, Comedy, Family, Fantasy, Science Fiction"
+Star Wars: Episode I - The Phantom Menace,140,3.107142857142857,1.249234693877551336734693877551,"Action, Adventure, Science Fiction"
+Grease,68,3.139705882352941,1.248864619377164208477508650519,"Comedy, Music, Romance"
+

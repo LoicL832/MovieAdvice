@@ -1,0 +1,38 @@
+PREFIX schema: <http://schema.org/>
+PREFIX dbo:    <http://dbpedia.org/ontology/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+
+SELECT ?profil
+       (COUNT(?user) AS ?nbUtilisateurs)
+       (AVG(?nbFilms) AS ?nbFilmsNotesMoyen)
+       (AVG(?budgetMoyen) AS ?budgetMoyenDesFilmsNotes)
+       (AVG(?partGros) AS ?partMoyenneGrosBudgets)
+       (AVG(?partPetits) AS ?partMoyennePetitsBudgets)
+       (AVG(?noteMoy) AS ?noteMoyenneDonnee)
+WHERE {
+  {
+    SELECT ?user
+           (COUNT(?review) AS ?nbFilms)
+           (AVG(?budget) AS ?budgetMoyen)
+           (SUM(IF(?budget >= 50000000, 1, 0)) AS ?nbGros)
+           (SUM(IF(?budget < 10000000, 1, 0)) AS ?nbPetits)
+           (AVG(?note) AS ?noteMoy)
+    WHERE {
+      ?review schema:author ?user .
+      ?review schema:itemReviewed ?filmML .
+      ?filmML owl:sameAs ?filmTMDB .
+      ?filmTMDB dbo:budget ?budget .
+      ?review schema:reviewRating ?rating .
+      ?rating schema:ratingValue ?note .
+    }
+    GROUP BY ?user
+  }
+  FILTER (?nbFilms >= 20)
+  BIND (?nbGros / ?nbFilms AS ?partGros)
+  BIND (?nbPetits / ?nbFilms AS ?partPetits)
+  BIND (IF(?partGros >= 0.5, "Amateur de gros budgets (>= 50 M$)",
+        IF(?partPetits >= 0.5, "Amateur de petits budgets (< 10 M$)",
+           "Éclectique")) AS ?profil)
+}
+GROUP BY ?profil
+ORDER BY DESC(?budgetMoyenDesFilmsNotes)

@@ -129,6 +129,8 @@ Les deux profils minoritaires notent plus haut que les mixtes, dans toutes les v
 
 L'effet acteur est faible et porté surtout par quelques gros utilisateurs. Critère ajouté pour le classement par acteur : **au moins 5 utilisateurs différents** en plus des 30 paires. Sans lui, Masako Nozawa (voix de Goku) arrivait premier avec 110 paires venant d'un seul utilisateur : TMDB coupe la saga Dragon Ball en deux collections et laisse 3 films sans collection, donc l'exclusion des sagas ne s'applique pas à ces paires.
 
+**Défaut connu des requêtes Q2** (révélé par le prototype LLM de la mission 3) : elles comptent des paires de *notes* et non de *films*. L'utilisateur 111 a noté les deux entrées MovieLens d'un même film TMDB (*Confessions of a Dangerous Mind*, `movieId` 6003 et 144606), donc quelques paires sont comptées deux fois : 137 178 paires où A est aimé au lieu de 137 154 en paires de films distincts (+24). Les taux observé (37,27 %) et attendu (34,00 %) sont inchangés au centième ; seuls les nombres de paires (`q2_1`, `q2_2`, `q2_6`) sont très légèrement surestimés. Non corrigé, signalé.
+
 ### Q3 — Quels films divisent le plus les utilisateurs, et qu'ont-ils en commun ?
 | Requête | Résultat |
 |---|---|

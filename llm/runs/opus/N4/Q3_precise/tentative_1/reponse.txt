@@ -1,0 +1,27 @@
+```sparql
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+
+SELECT ?titre ?nbNotes ?noteMoyenne ?variance
+WHERE {
+  {
+    SELECT ?filmTMDB
+           (COUNT(?note) AS ?nbNotes)
+           (AVG(?note) AS ?noteMoyenne)
+           ((AVG(?note * ?note) - AVG(?note) * AVG(?note)) AS ?variance)
+    WHERE {
+      ?review schema:itemReviewed ?filmML .
+      ?review schema:reviewRating ?rating .
+      ?rating schema:ratingValue ?note .
+      ?filmML owl:sameAs ?filmTMDB .
+    }
+    GROUP BY ?filmTMDB
+  }
+  FILTER (?nbNotes >= 30 && ?noteMoyenne >= 3 && ?noteMoyenne <= 4)
+  ?filmTMDB schema:name ?titre .
+}
+ORDER BY DESC(?variance) ?titre
+LIMIT 10
+```
+
+Corese ne fournit pas de racine carrée, donc la requête renvoie la **variance** (variance de population, calculée par `AVG(x²) − AVG(x)²`). Comme l'écart-type est la racine de la variance, les deux donnent le même classement ; l'écart-type s'obtient en prenant la racine de la valeur affichée. Les notes sont regroupées par film TMDB, si bien que les éventuels doublons MovieLens qui pointent vers le même film TMDB sont fusionnés, et les bornes 30 notes et moyenne comprise entre 3 et 4 sont incluses.

@@ -1,0 +1,22 @@
+titre,nbNotes,noteMoyenne,variance,anneeSortie,duree,langue,budgetUSD,genres,realisateurs,sagas
+The Thin Red Line,35,3.3,1.945714285714285,1998,PT171M,en,52000000.0,"Action, Drama, War",Terrence Malick,
+The Blair Witch Project,64,2.796875,1.857177734375,1999,PT81M,en,60000.0,"Drama, Horror, Thriller","Eduardo Sánchez, Daniel Myrick",Blair Witch Collection
+Home Alone 2: Lost in New York,31,2.5161290322580645,1.79812695109261181477627471383975,1992,PT120M,en,18000000.0,"Comedy, Family",Chris Columbus,Home Alone Collection
+The Girl with the Dragon Tattoo,42,3.488095238095238,1.720096371882087927437641723356,2011,PT158M,en,90000000.0,"Drama, Thriller",David Fincher,Millennium New Collection
+First Knight,54,3.0833333333333335,1.65509259259259052777777777777775,1995,PT134M,en,55000000.0,"Action, Drama, Romance",Jerry Zucker,
+Saw,33,3.1818181818181817,1.58815426997245342148760330578511,2004,PT103M,en,1200000.0,"Horror, Mystery, Thriller",James Wan,Saw Collection
+Akira,39,3.7435897435897436,1.57527942143326776673241288625904,1988,PT124M,ja,5700000.0,"Action, Adventure, Animation, Science Fiction",Katsuhiro Otomo,
+Beavis and Butt-Head Do America,31,2.935483870967742,1.495837669094693036420395421436,1996,PT81M,en,12000000.0,"Adventure, Animation, Comedy, Crime",Mike Judge,Beavis and Butt-Head Collection
+American Pie 2,45,3.066666666666667,1.495555555555553511111111111111,2001,PT111M,en,30000000.0,Comedy,J.B. Rogers,American Pie Collection
+"Dude, Where's My Car?",33,2.727272727272727,1.471074380165289652892561983471,2000,PT83M,en,13000000.0,"Comedy, Science Fiction",Danny Leiner,
+Austin Powers: The Spy Who Shagged Me,121,3.1983471074380163,1.46479065637593221896045352093431,1999,PT95M,en,33000000.0,"Action, Adventure, Comedy",Jay Roach,Austin Powers Collection
+Conan the Barbarian,31,3.2580645161290325,1.44953173777315132466181061394375,1982,PT130M,en,20000000.0,"Action, Adventure, Fantasy",John Milius,Conan the Barbarian Collection
+West Side Story,34,3.6029411764705883,1.43793252595155709775086505190311,1961,PT153M,en,6000000.0,"Drama, Music, Romance","Robert Wise, Jerome Robbins",
+Scream,70,3.2,1.41,1996,PT112M,en,14000000.0,"Comedy, Horror, Mystery, Thriller",Wes Craven,Scream Collection
+Moulin Rouge,55,3.590909090909091,1.409917355371900628099173553719,2001,PT128M,en,52500000.0,"Drama, Music, Romance",Baz Luhrmann,
+The Amazing Spider-Man,30,3.25,1.395833333333334,2012,PT136M,en,215000000.0,"Action, Adventure, Science Fiction",Marc Webb,The Amazing Spider-Man Collection
+Mystery Science Theater 3000: The Movie,36,3.486111111111111,1.395640432098765095679012345679,1996,PT73M,en,5000000.0,"Comedy, Science Fiction",Jim Mallon,
+Patton,33,4.121212121212121,1.394398530762170086317722681359,1970,PT172M,en,12000000.0,"Drama, War",Franklin J. Schaffner,Patton Collection
+Mars Attacks!,86,3.0930232558139537,1.37506760411032952915089237425631,1996,PT106M,en,70000000.0,"Action, Comedy, Science Fiction",Tim Burton,
+Fatal Attraction,36,3.0972222222222223,1.37249228395061802438271604938271,1987,PT119M,en,14000000.0,"Drama, Thriller",Adrian Lyne,
+

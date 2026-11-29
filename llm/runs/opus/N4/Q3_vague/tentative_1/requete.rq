@@ -1,0 +1,52 @@
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX mv:     <http://example.org/movieadvice/vocab#>
+
+SELECT ?titre ?nbNotes ?noteMoyenne ?variance
+       (SAMPLE(YEAR(?date)) AS ?annee)
+       (SAMPLE(STRAFTER(STR(?langue), "iso639-1/")) AS ?langueOriginale)
+       (SAMPLE(?duree) AS ?dureeISO)
+       (GROUP_CONCAT(DISTINCT ?genreNom; separator=", ") AS ?genres)
+       (GROUP_CONCAT(DISTINCT ?realNom; separator=", ") AS ?realisateurs)
+       (GROUP_CONCAT(DISTINCT ?acteurNom; separator=", ") AS ?premiersRoles)
+       (SAMPLE(?sagaNom) AS ?saga)
+WHERE {
+  {
+    SELECT ?filmML ?nbNotes ?noteMoyenne ?variance
+    WHERE {
+      {
+        SELECT ?filmML (COUNT(?note) AS ?nbNotes)
+               (AVG(?note) AS ?noteMoyenne)
+               ((AVG(?note * ?note) - AVG(?note) * AVG(?note)) AS ?variance)
+        WHERE {
+          ?review schema:itemReviewed ?filmML .
+          ?review schema:reviewRating ?rating .
+          ?rating schema:ratingValue ?note .
+        }
+        GROUP BY ?filmML
+      }
+      FILTER (?nbNotes >= 30)
+    }
+    ORDER BY DESC(?variance)
+    LIMIT 20
+  }
+  ?filmML schema:name ?titre .
+  OPTIONAL { ?filmML schema:genre ?g . ?g schema:name ?genreNom . }
+  OPTIONAL {
+    ?filmML owl:sameAs ?filmTMDB .
+    OPTIONAL { ?filmTMDB schema:datePublished ?date . }
+    OPTIONAL { ?filmTMDB schema:inLanguage ?langue . }
+    OPTIONAL { ?filmTMDB schema:duration ?duree . }
+    OPTIONAL { ?filmTMDB schema:director ?real . ?real schema:name ?realNom . }
+    OPTIONAL {
+      ?filmTMDB mv:casting ?role .
+      ?role mv:castOrder ?ordre .
+      FILTER (?ordre < 3)
+      ?role schema:actor ?acteur .
+      ?acteur schema:name ?acteurNom .
+    }
+    OPTIONAL { ?filmTMDB schema:isPartOf ?s . ?s schema:name ?sagaNom . }
+  }
+}
+GROUP BY ?titre ?nbNotes ?noteMoyenne ?variance
+ORDER BY DESC(?variance)

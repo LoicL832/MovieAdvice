@@ -1,0 +1,55 @@
+```sparql
+PREFIX schema: <http://schema.org/>
+PREFIX dbo:    <http://dbpedia.org/ontology/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?profil (COUNT(?user) AS ?nbUtilisateurs) (SUM(?sNote) / SUM(?nbNotes) AS ?noteMoyenne)
+WHERE {
+  {
+    SELECT ?user (COUNT(*) AS ?nbNotes) (SUM(?note) AS ?sNote) (SUM(?pet) AS ?nbPetits) (SUM(?gro) AS ?nbGros)
+    WHERE {
+      ?rev schema:author ?user ;
+           schema:itemReviewed ?filmML ;
+           schema:reviewRating ?rating .
+      ?rating schema:ratingValue ?note .
+      ?filmML owl:sameAs ?f .
+      ?f dbo:budget ?b .
+      BIND(STR(?f) AS ?s)
+      { SELECT ?b1 ?s1 WHERE { ?t1 dbo:budget ?b1 . BIND(STR(?t1) AS ?s1) } ORDER BY ?b1 ?s1 LIMIT 1 OFFSET 2142 }
+      { SELECT ?b2 ?s2 WHERE { ?t2 dbo:budget ?b2 . BIND(STR(?t2) AS ?s2) } ORDER BY ?b2 ?s2 LIMIT 1 OFFSET 4284 }
+      BIND(IF(?b < ?b1 || (?b = ?b1 && ?s < ?s1), 1, 0) AS ?pet)
+      BIND(IF(?b > ?b2 || (?b = ?b2 && ?s >= ?s2), 1, 0) AS ?gro)
+    }
+    GROUP BY ?user
+  }
+  {
+    SELECT (COUNT(*) AS ?totN) (SUM(?pet) AS ?totP) (SUM(?gro) AS ?totG)
+    WHERE {
+      ?rev schema:author ?user ;
+           schema:itemReviewed ?filmML ;
+           schema:reviewRating ?rating .
+      ?rating schema:ratingValue ?note .
+      ?filmML owl:sameAs ?f .
+      ?f dbo:budget ?b .
+      BIND(STR(?f) AS ?s)
+      { SELECT ?b1 ?s1 WHERE { ?t1 dbo:budget ?b1 . BIND(STR(?t1) AS ?s1) } ORDER BY ?b1 ?s1 LIMIT 1 OFFSET 2142 }
+      { SELECT ?b2 ?s2 WHERE { ?t2 dbo:budget ?b2 . BIND(STR(?t2) AS ?s2) } ORDER BY ?b2 ?s2 LIMIT 1 OFFSET 4284 }
+      BIND(IF(?b < ?b1 || (?b = ?b1 && ?s < ?s1), 1, 0) AS ?pet)
+      BIND(IF(?b > ?b2 || (?b = ?b2 && ?s >= ?s2), 1, 0) AS ?gro)
+    }
+  }
+
+  FILTER (?nbNotes >= 20)
+  BIND(xsd:decimal(?nbPetits) / xsd:decimal(?nbNotes) AS ?pPetits)
+  BIND(xsd:decimal(?nbGros) / xsd:decimal(?nbNotes) AS ?pGros)
+  BIND(xsd:decimal(?totP) / xsd:decimal(?totN) AS ?gPetits)
+  BIND(xsd:decimal(?totG) / xsd:decimal(?totN) AS ?gGros)
+  BIND(IF(?pGros - ?gGros >= 0.25, "gros",
+       IF(?pPetits - ?gPetits >= 0.25, "petit", "mixte")) AS ?profil)
+}
+GROUP BY ?profil
+ORDER BY ?profil
+```
+
+Les terciles sont calculés par rang exact sur le couple (budget, IRI du film), comme dans la tentative précédente, mais sans la jointure quadratique : les seuils viennent de deux `ORDER BY … LIMIT 1 OFFSET` avec les constantes 2142 et 4284, déduites des 6 426 films à budget connu (à recalculer si le graphe change). Les parts sont calculées sur les notes (et non sur les films), la part globale portant sur toutes les notes de films à budget connu, tous utilisateurs confondus. La note moyenne par profil est une moyenne pondérée (somme des notes / nombre de notes), et le profil « gros » est testé avant « petit ».

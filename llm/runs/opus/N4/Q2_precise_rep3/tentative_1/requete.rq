@@ -1,0 +1,103 @@
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX mv:     <http://example.org/movieadvice/vocab#>
+
+SELECT (COUNT(*) AS ?nbPairesAAime)
+       (AVG(?aimeB) AS ?tauxObserve)
+       (AVG(?partAimes) AS ?tauxAttendu)
+       ((AVG(?aimeB) - AVG(?partAimes)) AS ?ecart)
+WHERE {
+  # Paires (utilisateur, A aimé, B) avec au moins un acteur principal commun (une seule fois par paire)
+  {
+    SELECT DISTINCT ?u ?fA ?fB
+    WHERE {
+      # Films TMDB aimés par l'utilisateur (A)
+      {
+        SELECT ?u ?fA
+        WHERE {
+          {
+            SELECT ?u ?fA (AVG(?nA) AS ?noteA)
+            WHERE {
+              ?rA schema:author ?u .
+              ?rA schema:itemReviewed ?mA .
+              ?mA owl:sameAs ?fA .
+              ?rA schema:reviewRating ?rtA .
+              ?rtA schema:ratingValue ?nA .
+            }
+            GROUP BY ?u ?fA
+          }
+          {
+            SELECT ?u (AVG(?n1) AS ?moyA)
+            WHERE {
+              ?r1 schema:author ?u .
+              ?r1 schema:reviewRating ?rt1 .
+              ?rt1 schema:ratingValue ?n1 .
+            }
+            GROUP BY ?u
+          }
+          FILTER (?noteA - ?moyA >= 0.5)
+        }
+      }
+      ?fA mv:casting ?roleA .
+      ?roleA mv:castOrder ?ordreA .
+      FILTER (?ordreA < 3)
+      ?roleA schema:actor ?acteur .
+      ?roleB schema:actor ?acteur .
+      ?roleB mv:castOrder ?ordreB .
+      FILTER (?ordreB < 3)
+      ?fB mv:casting ?roleB .
+      FILTER (?fA != ?fB)
+    }
+  }
+  # Exclusion : même saga ou réalisateur commun
+  FILTER NOT EXISTS { ?fA schema:isPartOf ?saga . ?fB schema:isPartOf ?saga . }
+  FILTER NOT EXISTS { ?fA schema:director ?real . ?fB schema:director ?real . }
+
+  # B doit avoir été noté par le même utilisateur ; statut aimé (1/0) de B
+  {
+    SELECT ?u ?fB ?aimeB
+    WHERE {
+      {
+        SELECT ?u ?fB (AVG(?nB) AS ?noteB)
+        WHERE {
+          ?rB schema:author ?u .
+          ?rB schema:itemReviewed ?mB .
+          ?mB owl:sameAs ?fB .
+          ?rB schema:reviewRating ?rtB .
+          ?rtB schema:ratingValue ?nB .
+        }
+        GROUP BY ?u ?fB
+      }
+      {
+        SELECT ?u (AVG(?n2) AS ?moyB)
+        WHERE {
+          ?r2 schema:author ?u .
+          ?r2 schema:reviewRating ?rt2 .
+          ?rt2 schema:ratingValue ?n2 .
+        }
+        GROUP BY ?u
+      }
+      BIND (IF(?noteB - ?moyB >= 0.5, 1, 0) AS ?aimeB)
+    }
+  }
+
+  # Part des notes aimées de l'utilisateur (sur toutes ses notes MovieLens)
+  {
+    SELECT ?u ((SUM(IF(?n3 - ?moy3 >= 0.5, 1, 0)) / COUNT(?n3)) AS ?partAimes)
+    WHERE {
+      {
+        SELECT ?u (AVG(?n4) AS ?moy3)
+        WHERE {
+          ?r4 schema:author ?u .
+          ?r4 schema:reviewRating ?rt4 .
+          ?rt4 schema:ratingValue ?n4 .
+        }
+        GROUP BY ?u
+      }
+      ?r3 schema:author ?u .
+      ?r3 schema:reviewRating ?rt3 .
+      ?rt3 schema:ratingValue ?n3 .
+    }
+    GROUP BY ?u
+  }
+}
