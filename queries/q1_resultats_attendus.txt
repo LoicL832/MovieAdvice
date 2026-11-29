@@ -1,0 +1,26 @@
+### Budget connu  [q1_1]
+films TMDB : 9620 ; avec budget : 6426 (33.2 % exclus)
+notes : 100836 ; sur un film au budget connu : 93110 (7.7 % exclues)
+
+### Seuils des terciles  [q1_2]
+N = 6426 ; rangs 2142 et 4284 (OFFSET 2141 et 4283)
+seuil1 = 7,500,000 $ ; seuil2 = 26,000,000 $
+films par catégorie : {'petit': 2163, 'moyen': 2141, 'gros': 2122}
+
+### Part globale de chaque catégorie dans les notes  [q1_3]
+petit : 20.28 % (18884 notes)
+moyen : 29.85 % (27794 notes)
+gros  : 49.87 % (46432 notes)
+
+### Profils (seuil 20 films, écart 25 points)  [q1_4]
+utilisateurs retenus : 597 / 610 ; dans les 2 profils à la fois : 0
+                utilisateurs  notes  note_moyenne
+profil                                           
+gros budgets              57   4299        3.7748
+mixte                    512  85786        3.4788
+petits budgets            28   2794        3.8930
+
+### Analyse de sensibilité  [q1_4 en changeant ?minFilms et ?ecart]
+seuil 50, écart 25 : 375 retenus -> gros budgets 19 (moy. 3.7371), mixte 339 (moy. 3.4617), petits budgets 17 (moy. 3.8931)
+seuil 20, écart 15 : 597 retenus -> gros budgets 160 (moy. 3.6071), mixte 371 (moy. 3.4629), petits budgets 66 (moy. 3.6401)
+seuil 20, écart 35 : 597 retenus -> gros budgets 19 (moy. 4.0915), mixte 569 (moy. 3.4956), petits budgets 9 (moy. 3.9699)

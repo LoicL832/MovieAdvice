@@ -1,0 +1,22 @@
+# Q1.1 — Films et notes au budget connu (limite : part des films et des notes exclus).
+# Une note est "au budget connu" si son film MovieLens est relié (owl:sameAs) à un
+# film TMDB qui a un dbo:budget. Le N de la ligne ?filmsAvecBudget sert à Q1.2.
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX dbo:    <http://dbpedia.org/ontology/>
+
+SELECT ?filmsTmdb ?filmsAvecBudget ?pctFilmsExclus
+       ?notes ?notesBudgetConnu ?pctNotesExclues
+WHERE {
+  { SELECT (COUNT(?f) AS ?filmsTmdb)
+    WHERE { ?f a schema:Movie .
+            FILTER(STRSTARTS(STR(?f), "http://example.org/movieadvice/tmdb/movie/")) } }
+  { SELECT (COUNT(?f) AS ?filmsAvecBudget)
+    WHERE { ?f dbo:budget ?b } }
+  { SELECT (COUNT(?rev) AS ?notes)
+    WHERE { ?rev a schema:Review } }
+  { SELECT (COUNT(?rev) AS ?notesBudgetConnu)
+    WHERE { ?rev schema:itemReviewed/owl:sameAs/dbo:budget ?b } }
+  BIND(100 * (?filmsTmdb - ?filmsAvecBudget) / ?filmsTmdb AS ?pctFilmsExclus)
+  BIND(100 * (?notes - ?notesBudgetConnu) / ?notes AS ?pctNotesExclues)
+}

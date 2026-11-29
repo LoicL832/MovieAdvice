@@ -1,0 +1,41 @@
+### Paires  [q2_1]
+avant exclusions : 501902 ; après exclusions : 455166 (46736 retirées, 9.3 %)
+lignes intermédiaires de la jointure (charge SPARQL) : 531534
+
+### Taux global  [q2_2]
+paires où A est aimé : 137178
+taux observé : 37.27 % ; taux attendu : 34.00 % ; écart : +3.27 points
+
+### Taux moyen par utilisateur (chaque utilisateur pèse pareil)  [q2_5]
+utilisateurs avec au moins une paire où A est aimé : 567
+taux observé moyen : 33.24 % ; taux attendu moyen : 32.48 % ; écart : +0.76 points
+
+### Concentration (toutes paires après exclusion, total 455166)  [q2_6]
+5 premiers utilisateurs : 134210 paires = 29.5 %
+10 premiers utilisateurs : 183502 paires = 40.3 %
+
+### Par acteur (>= 30 paires où A est aimé, >= 5 utilisateurs)  [q2_3, q2_4]
+acteurs avec >= 30 paires : 469
+acteurs retenus : 462
+10 plus grands écarts  [q2_3]
+  Steve McQueen                paires  100  utilisateurs  16  observé  84.00 %  attendu  40.60 %  écart  +43.40
+  Koichi Yamadera              paires   65  utilisateurs  15  observé  70.77 %  attendu  28.16 %  écart  +42.60
+  Dave Goelz                   paires   40  utilisateurs   7  observé  75.00 %  attendu  32.45 %  écart  +42.55
+  George C. Scott              paires   41  utilisateurs  19  observé  78.05 %  attendu  38.02 %  écart  +40.03
+  Joseph Cotten                paires   71  utilisateurs  18  observé  73.24 %  attendu  33.37 %  écart  +39.87
+  Tony Leung Chiu-wai          paires   61  utilisateurs  13  observé  65.57 %  attendu  29.93 %  écart  +35.64
+  Song Kang-ho                 paires   33  utilisateurs   6  observé  60.61 %  attendu  25.48 %  écart  +35.12
+  Terry Gilliam                paires   58  utilisateurs  20  observé  65.52 %  attendu  31.31 %  écart  +34.21
+  Claude Rains                 paires   31  utilisateurs   7  observé  70.97 %  attendu  37.25 %  écart  +33.72
+  Graham Chapman               paires  105  utilisateurs  27  observé  64.76 %  attendu  31.06 %  écart  +33.71
+10 plus petits écarts  [q2_4]
+  Mickey Rourke                paires   30  utilisateurs   9  observé   6.67 %  attendu  37.37 %  écart  -30.70
+  Steve Guttenberg             paires   30  utilisateurs   7  observé   6.67 %  attendu  37.04 %  écart  -30.37
+  Jessica Alba                 paires   39  utilisateurs  20  observé   0.00 %  attendu  29.08 %  écart  -29.08
+  Leslie Mann                  paires   33  utilisateurs  10  observé   6.06 %  attendu  33.21 %  écart  -27.15
+  Elizabeth Perkins            paires   32  utilisateurs  17  observé  12.50 %  attendu  37.56 %  écart  -25.06
+  Aidan Quinn                  paires   35  utilisateurs  13  observé  17.14 %  attendu  40.95 %  écart  -23.81
+  Burt Reynolds                paires   60  utilisateurs  18  observé  13.33 %  attendu  36.61 %  écart  -23.28
+  Kim Basinger                 paires   37  utilisateurs  13  observé  10.81 %  attendu  33.42 %  écart  -22.61
+  Chris O'Donnell              paires   46  utilisateurs  13  observé  17.39 %  attendu  39.58 %  écart  -22.19
+  Jason Segel                  paires   37  utilisateurs  13  observé  10.81 %  attendu  32.27 %  écart  -21.46

@@ -1,40 +1,40 @@
-source,source_genre,genre,action
-movielens,(no genres listed),,retiré
-movielens,Action,Action,identique
-movielens,Adventure,Adventure,identique
-movielens,Animation,Animation,identique
-movielens,Children,Family,renommé
-movielens,Comedy,Comedy,identique
-movielens,Crime,Crime,identique
-movielens,Documentary,Documentary,identique
-movielens,Drama,Drama,identique
-movielens,Fantasy,Fantasy,identique
-movielens,Film-Noir,Film-Noir,identique
-movielens,Horror,Horror,identique
-movielens,IMAX,,retiré
-movielens,Musical,Music,renommé
-movielens,Mystery,Mystery,identique
-movielens,Romance,Romance,identique
-movielens,Sci-Fi,Science Fiction,renommé
-movielens,Thriller,Thriller,identique
-movielens,War,War,identique
-movielens,Western,Western,identique
-tmdb,Action,Action,identique
-tmdb,Adventure,Adventure,identique
-tmdb,Animation,Animation,identique
-tmdb,Comedy,Comedy,identique
-tmdb,Crime,Crime,identique
-tmdb,Documentary,Documentary,identique
-tmdb,Drama,Drama,identique
-tmdb,Family,Family,identique
-tmdb,Fantasy,Fantasy,identique
-tmdb,History,History,identique
-tmdb,Horror,Horror,identique
-tmdb,Music,Music,identique
-tmdb,Mystery,Mystery,identique
-tmdb,Romance,Romance,identique
-tmdb,Science Fiction,Science Fiction,identique
-tmdb,TV Movie,,retiré
-tmdb,Thriller,Thriller,identique
-tmdb,War,War,identique
-tmdb,Western,Western,identique
+source,source_genre,genre_id,genre,action
+movielens,(no genres listed),,,retiré
+movielens,Action,action,Action,identique
+movielens,Adventure,adventure,Adventure,identique
+movielens,Animation,animation,Animation,identique
+movielens,Children,family,Family,renommé
+movielens,Comedy,comedy,Comedy,identique
+movielens,Crime,crime,Crime,identique
+movielens,Documentary,documentary,Documentary,identique
+movielens,Drama,drama,Drama,identique
+movielens,Fantasy,fantasy,Fantasy,identique
+movielens,Film-Noir,film-noir,Film-Noir,identique
+movielens,Horror,horror,Horror,identique
+movielens,IMAX,,,retiré
+movielens,Musical,music,Music,renommé
+movielens,Mystery,mystery,Mystery,identique
+movielens,Romance,romance,Romance,identique
+movielens,Sci-Fi,science-fiction,Science Fiction,renommé
+movielens,Thriller,thriller,Thriller,identique
+movielens,War,war,War,identique
+movielens,Western,western,Western,identique
+tmdb,Action,action,Action,identique
+tmdb,Adventure,adventure,Adventure,identique
+tmdb,Animation,animation,Animation,identique
+tmdb,Comedy,comedy,Comedy,identique
+tmdb,Crime,crime,Crime,identique
+tmdb,Documentary,documentary,Documentary,identique
+tmdb,Drama,drama,Drama,identique
+tmdb,Family,family,Family,identique
+tmdb,Fantasy,fantasy,Fantasy,identique
+tmdb,History,history,History,identique
+tmdb,Horror,horror,Horror,identique
+tmdb,Music,music,Music,identique
+tmdb,Mystery,mystery,Mystery,identique
+tmdb,Romance,romance,Romance,identique
+tmdb,Science Fiction,science-fiction,Science Fiction,identique
+tmdb,TV Movie,,,retiré
+tmdb,Thriller,thriller,Thriller,identique
+tmdb,War,war,War,identique
+tmdb,Western,western,Western,identique

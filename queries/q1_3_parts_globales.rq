@@ -1,0 +1,33 @@
+# Q1.3 — Part globale de chaque catégorie de budget dans les notes, et nombre de
+# films par catégorie. Seuils issus de Q1.2 : 7 500 000 $ et 26 000 000 $.
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX dbo:    <http://dbpedia.org/ontology/>
+
+SELECT ?categorie ?nbFilms ?nbNotes ((100 * ?nbNotes / ?totalNotes) AS ?pctNotes)
+WHERE {
+  # notes au budget connu, par catégorie
+  {
+    SELECT ?categorie (COUNT(?rev) AS ?nbNotes)
+    WHERE {
+      ?rev schema:itemReviewed/owl:sameAs/dbo:budget ?b .
+      BIND(IF(?b <= 7500000, "1-petit", IF(?b <= 26000000, "2-moyen", "3-gros")) AS ?categorie)
+    }
+    GROUP BY ?categorie
+  }
+  # films au budget connu, par catégorie
+  {
+    SELECT ?categorie (COUNT(?f) AS ?nbFilms)
+    WHERE {
+      ?f dbo:budget ?b .
+      BIND(IF(?b <= 7500000, "1-petit", IF(?b <= 26000000, "2-moyen", "3-gros")) AS ?categorie)
+    }
+    GROUP BY ?categorie
+  }
+  # total des notes au budget connu
+  {
+    SELECT (COUNT(?rev) AS ?totalNotes)
+    WHERE { ?rev schema:itemReviewed/owl:sameAs/dbo:budget ?b }
+  }
+}
+ORDER BY ?categorie

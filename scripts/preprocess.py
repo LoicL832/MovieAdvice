@@ -6,11 +6,11 @@ Entrées (jamais modifiées) :
 
 Sorties dans data/clean/ :
   ml_movies.csv        movieId, title, alt_title, year
-  ml_movie_genres.csv  movieId, genre                 (genres harmonisés)
+  ml_movie_genres.csv  movieId, genre_id, genre       (genres harmonisés)
   ml_ratings.csv       userId, movieId, rating, datetime (ISO 8601 UTC)
   links.csv            movieId, imdbId (tt0000000), tmdbId
   tmdb_movies.json     films TMDB allégés et nettoyés
-  genre_mapping.csv    source, source_genre, genre, action (tous les genres des 2 sources)
+  genre_mapping.csv    source, source_genre, genre_id, genre, action (tous les genres des 2 sources)
   REPORT.md            chiffres de chaque étape
 
 Usage : python3 scripts/preprocess.py
@@ -107,6 +107,11 @@ def map_genre(source, g):
     return GENRE_MAP[source].get(g, g)
 
 
+def genre_slug(g):
+    """'Science Fiction' -> 'science-fiction' (sert à construire l'IRI du genre)."""
+    return re.sub(r"[^a-z0-9]+", "-", g.lower()).strip("-") if g else None
+
+
 # --------------------------------------------------------------------------- #
 def preprocess_movielens():
     log("MovieLens — movies.csv")
@@ -128,6 +133,7 @@ def preprocess_movielens():
     genres["genre"] = genres.genre.map(lambda g: map_genre("movielens", g))
     dropped = genres.genre.isna().sum()
     genres = genres.dropna().drop_duplicates()
+    genres.insert(1, "genre_id", genres.genre.map(genre_slug))
     log("", f"{len(genres)} couples (film, genre) ; {dropped} retirés (IMAX, no genres listed)")
 
     log("MovieLens — ratings.csv")
@@ -186,8 +192,8 @@ def preprocess_tmdb():
             h = map_genre("tmdb", g["name"])
             if h is None:
                 c["genres_drop"] += 1
-            elif h not in genres:
-                genres.append(h)
+            elif all(x["name"] != h for x in genres):
+                genres.append({"id": genre_slug(h), "name": h})
 
         cast = [{"movie_id": mid, "id": p["id"], "name": clean_text(p["name"]), "order": p["order"]}
                 for p in m["credits"]["cast"] if p["order"] < MAX_CAST_ORDER]
@@ -291,7 +297,8 @@ def main():
     for s, g in sorted(SEEN_GENRES):
         h = map_genre(s, g)
         action = "retiré" if h is None else ("renommé" if h != g else "identique")
-        mapping.append({"source": s, "source_genre": g, "genre": h or "", "action": action})
+        mapping.append({"source": s, "source_genre": g, "genre_id": genre_slug(h) or "",
+                        "genre": h or "", "action": action})
 
     ml_movies.to_csv(OUT / "ml_movies.csv", index=False)
     ml_genres.to_csv(OUT / "ml_movie_genres.csv", index=False)

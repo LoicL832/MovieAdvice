@@ -1,0 +1,153 @@
+# Mapping RML de la source TMDB (JSON, dump de l'API) vers RDF.
+# Exécution (depuis la racine du projet) : voir scripts/run_rml.sh
+
+@base   <http://example.org/movieadvice/mappings/tmdb/> .
+@prefix rr:     <http://www.w3.org/ns/r2rml#> .
+@prefix rml:    <http://semweb.mmlab.be/ns/rml#> .
+@prefix ql:     <http://semweb.mmlab.be/ns/ql#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix schema: <http://schema.org/> .
+@prefix dbo:    <http://dbpedia.org/ontology/> .
+@prefix mv:     <http://example.org/movieadvice/vocab#> .
+
+# --------------------------------------------------------------------------- #
+# Films : un élément du tableau JSON = un film
+# --------------------------------------------------------------------------- #
+<#Movie>
+    rml:logicalSource [
+        rml:source "data/clean/tmdb_movies.json" ;
+        rml:referenceFormulation ql:JSONPath ;
+        rml:iterator "$[*]"
+    ] ;
+    rr:subjectMap [
+        rr:template "http://example.org/movieadvice/tmdb/movie/{id}" ;
+        rr:class schema:Movie
+    ] ;
+    rr:predicateObjectMap [
+        rr:predicate schema:name ;
+        rr:objectMap [ rml:reference "title" ]
+    ] ;
+    rr:predicateObjectMap [
+        rr:predicate schema:datePublished ;
+        rr:objectMap [ rml:reference "release_date" ; rr:datatype xsd:date ]
+    ] ;
+    rr:predicateObjectMap [                              # 81 -> "PT81M" (durée ISO 8601)
+        rr:predicate schema:duration ;
+        rr:objectMap [ rr:template "PT{runtime}M" ; rr:termType rr:Literal ; rr:datatype xsd:duration ]
+    ] ;
+    rr:predicateObjectMap [
+        rr:predicate schema:inLanguage ;
+        rr:objectMap [ rr:template "http://lexvo.org/id/iso639-1/{original_language}" ]
+    ] ;
+    rr:predicateObjectMap [                              # genres partagés avec MovieLens
+        rr:predicate schema:genre ;
+        rr:objectMap [ rr:template "http://example.org/movieadvice/genre/{genres[*].id}" ]
+    ] ;
+    rr:predicateObjectMap [
+        rr:predicate dbo:budget ;
+        rr:objectMap [ rml:reference "budget" ; rr:datatype xsd:decimal ]
+    ] ;
+    rr:predicateObjectMap [
+        rr:predicate dbo:gross ;
+        rr:objectMap [ rml:reference "revenue" ; rr:datatype xsd:decimal ]
+    ] ;
+    rr:predicateObjectMap [
+        rr:predicate schema:isPartOf ;
+        rr:objectMap [ rr:template "http://example.org/movieadvice/tmdb/collection/{collection.id}" ]
+    ] ;
+    rr:predicateObjectMap [
+        rr:predicate schema:sameAs ;
+        rr:objectMap [ rr:template "https://www.imdb.com/title/{imdb_id}/" ]
+    ] .
+
+# --------------------------------------------------------------------------- #
+# Sagas : objet "collection" de chaque film (null -> rien)
+# --------------------------------------------------------------------------- #
+<#Collection>
+    rml:logicalSource [
+        rml:source "data/clean/tmdb_movies.json" ;
+        rml:referenceFormulation ql:JSONPath ;
+        rml:iterator "$[*].collection"
+    ] ;
+    rr:subjectMap [
+        rr:template "http://example.org/movieadvice/tmdb/collection/{id}" ;
+        rr:class schema:MovieSeries
+    ] ;
+    rr:predicateObjectMap [
+        rr:predicate schema:name ;
+        rr:objectMap [ rml:reference "name" ]
+    ] .
+
+# --------------------------------------------------------------------------- #
+# Acteurs : chaque entrée de "cast" porte movie_id (ajouté au prétraitement),
+# ce qui permet de relier film, personne et rôle sans jointure.
+# --------------------------------------------------------------------------- #
+<#CastSource>
+    rml:source "data/clean/tmdb_movies.json" ;
+    rml:referenceFormulation ql:JSONPath ;
+    rml:iterator "$[*].cast[*]" .
+
+<#MovieActor>                                            # lien direct film -> acteur
+    rml:logicalSource <#CastSource> ;
+    rr:subjectMap [ rr:template "http://example.org/movieadvice/tmdb/movie/{movie_id}" ] ;
+    rr:predicateObjectMap [
+        rr:predicate schema:actor ;
+        rr:objectMap [ rr:template "http://example.org/movieadvice/tmdb/person/{id}" ]
+    ] ;
+    rr:predicateObjectMap [
+        rr:predicate mv:casting ;
+        rr:objectMap [ rr:template "http://example.org/movieadvice/tmdb/casting/{movie_id}-{id}" ]
+    ] .
+
+<#Casting>                                               # rôle : porte l'ordre au générique
+    rml:logicalSource <#CastSource> ;
+    rr:subjectMap [
+        rr:template "http://example.org/movieadvice/tmdb/casting/{movie_id}-{id}" ;
+        rr:class schema:PerformanceRole
+    ] ;
+    rr:predicateObjectMap [
+        rr:predicate schema:actor ;
+        rr:objectMap [ rr:template "http://example.org/movieadvice/tmdb/person/{id}" ]
+    ] ;
+    rr:predicateObjectMap [
+        rr:predicate mv:castOrder ;
+        rr:objectMap [ rml:reference "order" ; rr:datatype xsd:integer ]
+    ] .
+
+<#Actor>
+    rml:logicalSource <#CastSource> ;
+    rr:subjectMap [
+        rr:template "http://example.org/movieadvice/tmdb/person/{id}" ;
+        rr:class schema:Person
+    ] ;
+    rr:predicateObjectMap [
+        rr:predicate schema:name ;
+        rr:objectMap [ rml:reference "name" ]
+    ] .
+
+# --------------------------------------------------------------------------- #
+# Réalisateurs
+# --------------------------------------------------------------------------- #
+<#DirectorSource>
+    rml:source "data/clean/tmdb_movies.json" ;
+    rml:referenceFormulation ql:JSONPath ;
+    rml:iterator "$[*].directors[*]" .
+
+<#MovieDirector>
+    rml:logicalSource <#DirectorSource> ;
+    rr:subjectMap [ rr:template "http://example.org/movieadvice/tmdb/movie/{movie_id}" ] ;
+    rr:predicateObjectMap [
+        rr:predicate schema:director ;
+        rr:objectMap [ rr:template "http://example.org/movieadvice/tmdb/person/{id}" ]
+    ] .
+
+<#Director>
+    rml:logicalSource <#DirectorSource> ;
+    rr:subjectMap [
+        rr:template "http://example.org/movieadvice/tmdb/person/{id}" ;
+        rr:class schema:Person
+    ] ;
+    rr:predicateObjectMap [
+        rr:predicate schema:name ;
+        rr:objectMap [ rml:reference "name" ]
+    ] .

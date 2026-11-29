@@ -1,0 +1,41 @@
+# Q1.4 — Profils d'utilisateurs selon le budget des films qu'ils notent.
+#   - utilisateur retenu : au moins 20 notes sur des films au budget connu ;
+#   - "gros budgets" si sa part de gros budgets dépasse la part globale d'au moins
+#     25 points, sinon "petits budgets" si c'est sa part de petits budgets, sinon "mixte" ;
+#   - note moyenne du profil = moyenne de toutes les notes (au budget connu) de ses utilisateurs.
+#
+# PARAMÈTRES (analyse de sensibilité) :
+#   seuils de budget (Q1.2) : 7500000 et 26000000  -> lignes marquées [seuils]
+#   nombre minimal de films : 20  (essayer 50)     -> ligne marquée [minFilms]
+#   écart en points        : 25  (essayer 15, 35)  -> ligne marquée [ecart]
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX dbo:    <http://dbpedia.org/ontology/>
+
+SELECT ?profil (COUNT(?user) AS ?nbUtilisateurs) (SUM(?n) AS ?nbNotes)
+       ((SUM(?sommeNotes) / SUM(?n)) AS ?noteMoyenne)
+WHERE {
+  # parts globales (en %) des petits et gros budgets dans toutes les notes
+  {
+    SELECT ((100 * SUM(IF(?b <= 7500000, 1, 0)) / COUNT(?b)) AS ?globalPetit)      # [seuils]
+           ((100 * SUM(IF(?b > 26000000, 1, 0)) / COUNT(?b)) AS ?globalGros)       # [seuils]
+    WHERE { ?rev schema:itemReviewed/owl:sameAs/dbo:budget ?b }
+  }
+  # parts (en %) de chaque utilisateur
+  {
+    SELECT ?user (COUNT(?b) AS ?n) (SUM(?note) AS ?sommeNotes)
+           ((100 * SUM(IF(?b <= 7500000, 1, 0)) / COUNT(?b)) AS ?partPetit)        # [seuils]
+           ((100 * SUM(IF(?b > 26000000, 1, 0)) / COUNT(?b)) AS ?partGros)         # [seuils]
+    WHERE {
+      ?rev schema:author ?user ;
+           schema:itemReviewed/owl:sameAs/dbo:budget ?b ;
+           schema:reviewRating/schema:ratingValue ?note .
+    }
+    GROUP BY ?user
+  }
+  FILTER (?n >= 20)                                                                # [minFilms]
+  BIND (IF(?partGros - ?globalGros >= 25, "gros budgets",                          # [ecart]
+        IF(?partPetit - ?globalPetit >= 25, "petits budgets", "mixte")) AS ?profil) # [ecart]
+}
+GROUP BY ?profil
+ORDER BY ?profil

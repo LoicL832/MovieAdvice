@@ -1,0 +1,85 @@
+# Q2.6 — Concentration des paires : part des paires (après exclusions) fournies par
+# les 5 utilisateurs qui en produisent le plus (remplacer LIMIT 5 par 10 pour les 10 premiers).
+# Définitions communes aux requêtes Q2 :
+#   paire (A, B) : deux notes du même utilisateur sur deux films TMDB différents
+#     ayant au moins un acteur principal (mv:castOrder < 3) commun ;
+#   film aimé : note - moyenne de l'utilisateur (sur toutes ses notes) >= +0,5.
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX mv:     <http://example.org/movieadvice/vocab#>
+
+SELECT ?totalPaires (SUM(?n) AS ?pairesTop) ((100 * SUM(?n) / ?totalPaires) AS ?pctTop)
+WHERE {
+  {
+    SELECT ?u (COUNT(*) AS ?n)
+    WHERE {
+    {
+      SELECT DISTINCT ?u ?rA ?rB ?A ?B ?noteA ?noteB
+      WHERE {
+        # Motifs simples, sans chemin de propriétés (a/b) : dans Corese, un chemin
+        # au milieu de cette jointure fait exploser le temps de calcul.
+        ?rA schema:author ?u .
+        ?rA schema:itemReviewed ?mlA .
+        ?rA schema:reviewRating ?ratA .
+        ?ratA schema:ratingValue ?noteA .
+        ?mlA owl:sameAs ?A .
+        ?A mv:casting ?cA .
+        ?cA mv:castOrder ?oA .
+        FILTER (?oA < 3)
+        ?cA schema:actor ?act .
+        ?cB schema:actor ?act .
+        ?cB mv:castOrder ?oB .
+        FILTER (?oB < 3)
+        ?B mv:casting ?cB .
+        FILTER (?A != ?B)
+        ?mlB owl:sameAs ?B .
+        ?rB schema:itemReviewed ?mlB .
+        ?rB schema:author ?u .
+        ?rB schema:reviewRating ?ratB .
+        ?ratB schema:ratingValue ?noteB .
+      }
+    }
+    # exclusions : même saga, ou au moins un réalisateur commun
+    FILTER NOT EXISTS { ?A schema:isPartOf ?col . ?B schema:isPartOf ?col }
+    FILTER NOT EXISTS { ?A schema:director ?d . ?B schema:director ?d }
+    }
+    GROUP BY ?u
+    ORDER BY DESC(?n)
+    LIMIT 5
+  }
+  {
+    SELECT (COUNT(*) AS ?totalPaires)
+    WHERE {
+    {
+      SELECT DISTINCT ?u ?rA ?rB ?A ?B ?noteA ?noteB
+      WHERE {
+        # Motifs simples, sans chemin de propriétés (a/b) : dans Corese, un chemin
+        # au milieu de cette jointure fait exploser le temps de calcul.
+        ?rA schema:author ?u .
+        ?rA schema:itemReviewed ?mlA .
+        ?rA schema:reviewRating ?ratA .
+        ?ratA schema:ratingValue ?noteA .
+        ?mlA owl:sameAs ?A .
+        ?A mv:casting ?cA .
+        ?cA mv:castOrder ?oA .
+        FILTER (?oA < 3)
+        ?cA schema:actor ?act .
+        ?cB schema:actor ?act .
+        ?cB mv:castOrder ?oB .
+        FILTER (?oB < 3)
+        ?B mv:casting ?cB .
+        FILTER (?A != ?B)
+        ?mlB owl:sameAs ?B .
+        ?rB schema:itemReviewed ?mlB .
+        ?rB schema:author ?u .
+        ?rB schema:reviewRating ?ratB .
+        ?ratB schema:ratingValue ?noteB .
+      }
+    }
+    # exclusions : même saga, ou au moins un réalisateur commun
+    FILTER NOT EXISTS { ?A schema:isPartOf ?col . ?B schema:isPartOf ?col }
+    FILTER NOT EXISTS { ?A schema:director ?d . ?B schema:director ?d }
+    }
+  }
+}
+GROUP BY ?totalPaires

@@ -1,0 +1,56 @@
+# Q3.6 — Réalisateurs présents au moins 2 fois dans le groupe des 50 films les
+# plus clivants ou dans celui des 50 plus consensuels.
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+
+SELECT ?groupe ?realisateur ?nbFilms ?films
+WHERE {
+{
+SELECT ?groupe ?dir ?realisateur (COUNT(?film) AS ?nbFilms)
+       (GROUP_CONCAT(?titre; separator=" | ") AS ?films)
+WHERE {
+  {
+    {
+      SELECT ?film ("clivant" AS ?groupe)
+      WHERE {
+        {
+          SELECT ?film ((AVG(?r * ?r) - AVG(?r) * AVG(?r)) AS ?variance)
+          WHERE {
+            ?review schema:itemReviewed/owl:sameAs ?film ;
+                    schema:reviewRating/schema:ratingValue ?r .
+          }
+          GROUP BY ?film
+          HAVING (COUNT(?r) >= 30 && AVG(?r) >= 3 && AVG(?r) <= 4)
+        }
+      }
+      ORDER BY DESC(?variance) ?film
+      LIMIT 50
+    }
+    UNION
+    {
+      SELECT ?film ("consensuel" AS ?groupe)
+      WHERE {
+        {
+          SELECT ?film ((AVG(?r * ?r) - AVG(?r) * AVG(?r)) AS ?variance)
+          WHERE {
+            ?review schema:itemReviewed/owl:sameAs ?film ;
+                    schema:reviewRating/schema:ratingValue ?r .
+          }
+          GROUP BY ?film
+          HAVING (COUNT(?r) >= 30 && AVG(?r) >= 3 && AVG(?r) <= 4)
+        }
+      }
+      ORDER BY ASC(?variance) ?film
+      LIMIT 50
+    }
+  }
+  ?film schema:director ?dir ;
+        schema:name ?titre .
+  ?dir schema:name ?realisateur .
+}
+GROUP BY ?groupe ?dir ?realisateur
+}
+# filtre après regroupement (équivalent de HAVING, que Corese refuse avant ORDER BY)
+FILTER (?nbFilms >= 2)
+}
+ORDER BY ?groupe DESC(?nbFilms) ?realisateur

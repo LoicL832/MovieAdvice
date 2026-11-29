@@ -1,0 +1,18 @@
+# Vocabulaire maison : uniquement les termes absents de Schema.org / DBpedia.
+@prefix mv:     <http://example.org/movieadvice/vocab#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix schema: <http://schema.org/> .
+
+mv:casting a rdf:Property ;
+    rdfs:label "casting"@en, "rôle"@fr ;
+    rdfs:comment "Relie un film au rôle (schema:PerformanceRole) tenu par un acteur."@fr ;
+    rdfs:domain schema:Movie ;
+    rdfs:range schema:PerformanceRole .
+
+mv:castOrder a rdf:Property ;
+    rdfs:label "cast order"@en, "ordre au générique"@fr ;
+    rdfs:comment "Position de l'acteur au générique TMDB (0 = premier rôle)."@fr ;
+    rdfs:domain schema:PerformanceRole ;
+    rdfs:range xsd:integer .

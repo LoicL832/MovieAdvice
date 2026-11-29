@@ -1,0 +1,59 @@
+Films avec >= 30 notes : 882
+Films retenus (>= 30 notes, moyenne dans [3, 4]) : 689  [q3_1]
+
+### 10 films les plus clivants  [q3_2]
+titre                                            n  moyenne  variance écart-type
+The Thin Red Line                               35    3.300    1.9457     1.3949
+The Girl with the Dragon Tattoo                 42    3.488    1.7201     1.3115
+First Knight                                    54    3.083    1.6551     1.2865
+Saw                                             33    3.182    1.5882     1.2602
+Akira                                           39    3.744    1.5753     1.2551
+American Pie 2                                  45    3.067    1.4956     1.2229
+Austin Powers: The Spy Who Shagged Me          121    3.198    1.4648     1.2103
+Conan the Barbarian                             31    3.258    1.4495     1.2040
+West Side Story                                 34    3.603    1.4379     1.1991
+Scream                                          70    3.200    1.4100     1.1874
+
+### 10 films les plus consensuels  [q3_3]
+titre                                            n  moyenne  variance écart-type
+The Dirty Dozen                                 32    3.969    0.3115     0.5581
+The Martian                                     48    4.000    0.3229     0.5683
+Matchstick Men                                  34    3.721    0.3263     0.5713
+The Last Samurai                                62    3.903    0.3455     0.5878
+Crazy, Stupid, Love.                            31    3.984    0.3465     0.5887
+Gran Torino                                     46    3.946    0.3829     0.6188
+Deliverance                                     30    3.900    0.3900     0.6245
+Edward Scissorhands                             80    3.700    0.3975     0.6305
+Source Code                                     34    3.603    0.4085     0.6392
+Run Lola Run                                    75    4.000    0.4200     0.6481
+
+### Comparaison des groupes  [q3_4 : moyennes, % non-en] [q3_7 : durée méd] [q3_8 : année méd]
+groupe      films durée moy durée méd % non-en année moy année méd
+clivant        50    117.56     113.0     2.0%   1994.76    1996.0
+consensuel     50    118.56     116.0     2.0%   1996.50    2002.0
+tous          689    116.34     114.0     1.9%   1995.66    1998.0
+
+### Part de chaque genre (% des films du groupe)  [q3_5]
+genre             clivant consensuel    tous
+Drama                42.0       46.0    40.2
+Comedy               40.0       22.0    38.0
+Action               26.0       38.0    30.2
+Adventure            26.0       30.0    27.1
+Thriller             18.0       38.0    25.0
+Romance              26.0       14.0    17.9
+Science Fiction      24.0       16.0    17.7
+Crime                20.0       20.0    17.3
+Fantasy              14.0       12.0    15.2
+Family                4.0        4.0    12.0
+Animation             4.0        6.0     8.4
+Mystery              10.0        8.0     7.1
+Horror                8.0        2.0     4.6
+War                   2.0        6.0     3.3
+History               4.0        2.0     3.0
+Music                 2.0        2.0     2.3
+Western               0.0        0.0     1.7
+Documentary           0.0        0.0     0.6
+
+### Réalisateurs présents au moins 2 fois dans un groupe  [q3_6]
+clivant    : Stephen Sommers (2), Joel Coen (2), Ethan Coen (2), George Lucas (2), Woody Allen (2), Stanley Kubrick (2)
+consensuel : Ridley Scott (2), Tim Burton (2), Terence Young (2), Wolfgang Petersen (2), Mike Newell (2), Len Wiseman (2)

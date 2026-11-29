@@ -1,0 +1,88 @@
+# Q3.8 — Médiane de la année de sortie dans chaque groupe.
+# SPARQL 1.1 n'a pas de fonction médiane : on trie les valeurs et on prend celle
+# du milieu avec OFFSET (constante, car la taille des groupes est connue) :
+#   groupes de 50 films  -> moyenne des 25e et 26e valeurs : OFFSET 24 LIMIT 2
+#   689 films retenus    -> 345e valeur                    : OFFSET 344 LIMIT 1
+# (les 689 films ont tous une durée et une date ; 689 vient de Q3.1)
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?groupe (AVG(?v) AS ?mediane)
+WHERE {
+    {
+      SELECT ("clivant" AS ?groupe) ?v
+      WHERE {
+        {
+          SELECT ?film
+          WHERE {
+            {
+              SELECT ?film ((AVG(?r * ?r) - AVG(?r) * AVG(?r)) AS ?variance)
+              WHERE {
+                ?review schema:itemReviewed/owl:sameAs ?film ;
+                        schema:reviewRating/schema:ratingValue ?r .
+              }
+              GROUP BY ?film
+              HAVING (COUNT(?r) >= 30 && AVG(?r) >= 3 && AVG(?r) <= 4)
+            }
+          }
+          ORDER BY DESC(?variance) ?film
+          LIMIT 50
+        }
+        ?film schema:datePublished ?date .
+        BIND(xsd:integer(SUBSTR(STR(?date), 1, 4)) AS ?v)
+      }
+      ORDER BY ?v
+      OFFSET 24
+      LIMIT 2
+    }
+    UNION
+    {
+      SELECT ("consensuel" AS ?groupe) ?v
+      WHERE {
+        {
+          SELECT ?film
+          WHERE {
+            {
+              SELECT ?film ((AVG(?r * ?r) - AVG(?r) * AVG(?r)) AS ?variance)
+              WHERE {
+                ?review schema:itemReviewed/owl:sameAs ?film ;
+                        schema:reviewRating/schema:ratingValue ?r .
+              }
+              GROUP BY ?film
+              HAVING (COUNT(?r) >= 30 && AVG(?r) >= 3 && AVG(?r) <= 4)
+            }
+          }
+          ORDER BY ASC(?variance) ?film
+          LIMIT 50
+        }
+        ?film schema:datePublished ?date .
+        BIND(xsd:integer(SUBSTR(STR(?date), 1, 4)) AS ?v)
+      }
+      ORDER BY ?v
+      OFFSET 24
+      LIMIT 2
+    }
+    UNION
+    {
+      SELECT ("tous" AS ?groupe) ?v
+      WHERE {
+        {
+          SELECT ?film
+          WHERE {
+            ?review schema:itemReviewed/owl:sameAs ?film ;
+                    schema:reviewRating/schema:ratingValue ?r .
+          }
+          GROUP BY ?film
+          HAVING (COUNT(?r) >= 30 && AVG(?r) >= 3 && AVG(?r) <= 4)
+        }
+        ?film schema:datePublished ?date .
+        BIND(xsd:integer(SUBSTR(STR(?date), 1, 4)) AS ?v)
+      }
+      ORDER BY ?v
+      OFFSET 344
+      LIMIT 1
+    }
+}
+GROUP BY ?groupe
+ORDER BY ?groupe

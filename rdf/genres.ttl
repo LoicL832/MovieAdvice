@@ -1,0 +1,59 @@
+@prefix rml: <http://w3id.org/rml/> .
+@prefix schema: <http://schema.org/> .
+
+<http://example.org/movieadvice/genre/action> a schema:DefinedTerm;
+  schema:name "Action" .
+
+<http://example.org/movieadvice/genre/adventure> a schema:DefinedTerm;
+  schema:name "Adventure" .
+
+<http://example.org/movieadvice/genre/animation> a schema:DefinedTerm;
+  schema:name "Animation" .
+
+<http://example.org/movieadvice/genre/comedy> a schema:DefinedTerm;
+  schema:name "Comedy" .
+
+<http://example.org/movieadvice/genre/crime> a schema:DefinedTerm;
+  schema:name "Crime" .
+
+<http://example.org/movieadvice/genre/documentary> a schema:DefinedTerm;
+  schema:name "Documentary" .
+
+<http://example.org/movieadvice/genre/drama> a schema:DefinedTerm;
+  schema:name "Drama" .
+
+<http://example.org/movieadvice/genre/family> a schema:DefinedTerm;
+  schema:name "Family" .
+
+<http://example.org/movieadvice/genre/fantasy> a schema:DefinedTerm;
+  schema:name "Fantasy" .
+
+<http://example.org/movieadvice/genre/film-noir> a schema:DefinedTerm;
+  schema:name "Film-Noir" .
+
+<http://example.org/movieadvice/genre/history> a schema:DefinedTerm;
+  schema:name "History" .
+
+<http://example.org/movieadvice/genre/horror> a schema:DefinedTerm;
+  schema:name "Horror" .
+
+<http://example.org/movieadvice/genre/music> a schema:DefinedTerm;
+  schema:name "Music" .
+
+<http://example.org/movieadvice/genre/mystery> a schema:DefinedTerm;
+  schema:name "Mystery" .
+
+<http://example.org/movieadvice/genre/romance> a schema:DefinedTerm;
+  schema:name "Romance" .
+
+<http://example.org/movieadvice/genre/science-fiction> a schema:DefinedTerm;
+  schema:name "Science Fiction" .
+
+<http://example.org/movieadvice/genre/thriller> a schema:DefinedTerm;
+  schema:name "Thriller" .
+
+<http://example.org/movieadvice/genre/war> a schema:DefinedTerm;
+  schema:name "War" .
+
+<http://example.org/movieadvice/genre/western> a schema:DefinedTerm;
+  schema:name "Western" .
