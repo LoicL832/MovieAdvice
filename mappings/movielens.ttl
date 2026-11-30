@@ -9,9 +9,8 @@
 @prefix owl:    <http://www.w3.org/2002/07/owl#> .
 @prefix schema: <http://schema.org/> .
 
-# --------------------------------------------------------------------------- #
 # Films : ml_movies.csv (movieId, title, alt_title, year)
-# --------------------------------------------------------------------------- #
+
 <#Movie>
     rml:logicalSource [
         rml:source "data/clean/ml_movies.csv" ;
@@ -27,13 +26,13 @@
     ] ;
     rr:predicateObjectMap [
         rr:predicate schema:alternateName ;
-        rr:objectMap [ rml:reference "alt_title" ]      # cellule vide -> pas de triplet
+        rr:objectMap [ rml:reference "alt_title" ]     
     ] .
 
-# --------------------------------------------------------------------------- #
+
 # Genres des films : ml_movie_genres.csv (movieId, genre_id, genre)
 # Les IRI de genre sont communes aux deux sources (voir genres.ttl).
-# --------------------------------------------------------------------------- #
+
 <#MovieGenre>
     rml:logicalSource [
         rml:source "data/clean/ml_movie_genres.csv" ;
@@ -47,10 +46,10 @@
         rr:objectMap [ rr:template "http://example.org/movieadvice/genre/{genre_id}" ]
     ] .
 
-# --------------------------------------------------------------------------- #
+
 # Jointure avec TMDB : links.csv (movieId, imdbId, tmdbId)
 # owl:sameAs vers le film TMDB + schema:sameAs vers la page IMDb (2e chemin).
-# --------------------------------------------------------------------------- #
+
 <#Link>
     rml:logicalSource [
         rml:source "data/clean/links.csv" ;
@@ -68,10 +67,10 @@
         rr:objectMap [ rr:template "https://www.imdb.com/title/{imdbId}/" ]
     ] .
 
-# --------------------------------------------------------------------------- #
+
 # Notes : ml_ratings.csv (userId, movieId, rating, datetime)
 # Une ligne -> un utilisateur, une Review et un Rating.
-# --------------------------------------------------------------------------- #
+
 <#RatingsSource>
     rml:source "data/clean/ml_ratings.csv" ;
     rml:referenceFormulation ql:CSV .

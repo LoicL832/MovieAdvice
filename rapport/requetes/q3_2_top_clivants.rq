@@ -1,0 +1,22 @@
+# Q3.2 — Les 10 films les plus clivants (plus grande dispersion des notes).
+# SPARQL 1.1 n'a pas d'écart-type : variance = AVG(r²) - AVG(r)².
+# Trier par variance revient à trier par écart-type (racine carrée croissante).
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+
+SELECT ?titre ?nbNotes ?moyenne ?variance
+WHERE {
+  {
+    SELECT ?film (COUNT(?r) AS ?nbNotes) (AVG(?r) AS ?moyenne)
+           ((AVG(?r * ?r) - AVG(?r) * AVG(?r)) AS ?variance)
+    WHERE {
+      ?review schema:itemReviewed/owl:sameAs ?film ;
+              schema:reviewRating/schema:ratingValue ?r .
+    }
+    GROUP BY ?film
+    HAVING (COUNT(?r) >= 30 && AVG(?r) >= 3 && AVG(?r) <= 4)
+  }
+  ?film schema:name ?titre .
+}
+ORDER BY DESC(?variance) ?film
+LIMIT 10

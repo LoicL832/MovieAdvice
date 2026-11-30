@@ -1,0 +1,311 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+
+\captionsetup{font=small,labelfont=sc}
+\setlength{\parskip}{0.4em}
+\newcommand{\fic}[1]{\texttt{\detokenize{#1}}}
+
+% Image, ou cadre de remplacement si le fichier n'existe pas
+\newcommand{\imageoucadre}[3]{%
+  \begin{figure}[H]\centering
+  \IfFileExists{images/#1}{\includegraphics[width=0.95\linewidth]{images/#1}}%
+  {\fbox{\parbox{0.9\linewidth}{\centering\vspace{1.5em}#2\vspace{1.5em}}}}
+  \caption{#3}\end{figure}}
+
+\definecolor{gris}{gray}{0.45}
+\lstset{basicstyle=\ttfamily\scriptsize, columns=fullflexible, keepspaces=true,
+  breaklines=true, frame=single, framerule=0.3pt, rulecolor=\color{gris},
+  showstringspaces=false, upquote=true}
+
+\title{Ingénierie des connaissances\\MovieAdvice}
+\author{Loïc Lamour\\ Antoine de Chabannes}
+\date{30 novembre 2026}
+
+\begin{document}
+\maketitle
+
+% ==========================================================================
+\section{Scénario}
+
+Le projet relie deux sources sur les films pour répondre à trois questions qu’aucune ne permet de traiter seule. MovieLens (\fic{ml-latest-small}, CSV) apporte environ 100\,000 notes de 610 utilisateurs sur presque 10\,000 films, mais seulement un titre et des genres par film. L’API TMDB (en JSON) apporte budget, recettes, durée, date de sortie, langue originale, genres, saga, acteurs avec leur ordre au générique et réalisateurs, mais aucune note d’utilisateur identifié.
+
+La jointure passe par \fic{links.csv} de MovieLens, qui donne un \fic{tmdbId} pour chaque \fic{movieId}.
+
+\begin{table}[H]\centering
+\caption{Volumes de la jointure}
+\begin{tabular}{lr}
+\toprule
+\fic{tmdbId} distincts demandés à l’API & 9\,733 \\
+introuvables (404) / lignes sans \fic{tmdbId} & 113 / 8 \\
+liens rejetés au prétraitement & 2 \\
+films reliés & 9\,619 \\
+films MovieLens non reliés & 123 (1,26~\%) \\
+notes sur un film non relié & 324 (0,32~\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Les films non reliés sont surtout des films peu notés.
+
+% ==========================================================================
+\section{Prétraitement}
+
+Nous avons d’abord utilisé un export Kaggle de TMDB, remplacé par l’API : il avait des titres mal encodés et ni langue ni saga. Les fichiers bruts ne sont pas modifiés ; chaque étape du nettoyage est décomptée.
+
+\begin{table}[H]\centering
+\caption{Difficultés et traitements}
+\small
+\begin{tabular}{p{4.1cm}p{9.8cm}}
+\toprule
+Difficulté & Traitement \\
+\midrule
+Liens erronés & 2 liens MovieLens-TMDB rejetés (\fic{imdbId} et année différents). \\
+Valeurs inconnues codées 0 & 3\,182 budgets et 2\,613 recettes à 0 mis à vide, pour ne pas fausser moyennes et terciles. \\
+JSON imbriqué & casting limité aux 10 premiers rôles, équipe réduite aux réalisateurs (309 Mo ramenés à 14 Mo). \\
+Genres différents & 39 genres ramenés à 19 communs aux deux sources (\fic{Sci-Fi} devient \fic{Science Fiction}). \\
+Formats & titres normalisés (“Usual Suspects, The” devient “The Usual Suspects”), dates converties en \fic{xsd:dateTime} et \fic{xsd:date}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==========================================================================
+\section{Modélisation RDF}
+
+\textbf{Vocabulaires.} Schema.org pour les films, personnes, critiques, notes, sagas, rôles et genres (\fic{schema:Movie}, \fic{Person}, \fic{Review}, \fic{Rating}, \fic{MovieSeries}, \fic{PerformanceRole}, \fic{DefinedTerm}) : un outil qui connaît Schema.org lit nos données sans documentation. DBpedia pour le budget et les recettes (\fic{dbo:budget}, \fic{dbo:gross}), absents de Schema.org. Lexvo pour les langues, en IRI plutôt qu’en chaîne. Un vocabulaire maison \fic{mv:} limité à deux propriétés sans équivalent trouvé : \fic{mv:casting} (film vers rôle) et \fic{mv:castOrder}.
+
+\textbf{IRI.} Toutes partent de \fic{http://example.org/movieadvice/}, avec un espace par source, et sont construites à partir des identifiants des sources, jamais des titres (deux films “Romance” existent).
+
+\begin{table}[H]\centering
+\caption{Patrons d’IRI}
+\begin{tabular}{ll}
+\toprule
+film MovieLens & \fic{movielens/movie/{movieId}} \\
+utilisateur & \fic{movielens/user/{userId}} \\
+critique & \fic{movielens/review/{userId}-{movieId}} \\
+valeur de la note & \fic{movielens/rating/{userId}-{movieId}} \\
+film / personne / saga TMDB & \fic{tmdb/movie/{id}}, \fic{tmdb/person/{id}}, \fic{tmdb/collection/{id}} \\
+rôle d’un acteur & \fic{tmdb/casting/{movie_id}-{person_id}} \\
+genre (commun) & \fic{genre/{genre_id}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Un même film a deux IRI, une par source, reliées par \fic{owl:sameAs} produit directement depuis \fic{links.csv}. Chaque triplet garde ainsi sa source visible. Le raisonnement est désactivé dans Corese (sinon les deux films fusionneraient) : les requêtes traversent \fic{owl:sameAs} explicitement. Les genres ont une IRI commune aux deux sources.
+
+\textbf{Notes.} Une note relie un utilisateur, un film, une valeur et une date : il faut un nœud intermédiaire. Nous suivons Schema.org : une \fic{schema:Review} porte l’auteur, le film et la date, et pointe vers un \fic{schema:Rating} qui porte la valeur. Coût : deux ressources par note et deux sauts pour lire une valeur. L’ordre au générique est porté de la même façon par un \fic{schema:PerformanceRole}.
+
+Le RDF est produit par trois mappings RML exécutés avec RMLMapper 8.1.0 ; une cellule vide ne produit pas de triplet. Extrait pour \emph{Toy Story} :
+
+\begin{lstlisting}
+<.../movielens/movie/1> a schema:Movie; schema:name "Toy Story";
+  schema:genre <.../genre/animation>, ...; owl:sameAs <.../tmdb/movie/862> .
+<.../movielens/review/1-1> a schema:Review; schema:author <.../movielens/user/1>;
+  schema:itemReviewed <.../movielens/movie/1>;
+  schema:dateCreated "2000-07-30T18:45:03Z"^^xsd:dateTime;
+  schema:reviewRating <.../movielens/rating/1-1> .
+<.../movielens/rating/1-1> a schema:Rating; schema:ratingValue 4.0 .
+<.../tmdb/movie/862> a schema:Movie; dbo:budget 30000000.0;
+  schema:director <.../tmdb/person/7879>; schema:duration "PT81M"^^xsd:duration;
+  schema:inLanguage <http://lexvo.org/id/iso639-1/en>;
+  schema:isPartOf <.../tmdb/collection/10194>; mv:casting <.../tmdb/casting/862-31> .
+<.../tmdb/casting/862-31> a schema:PerformanceRole;
+  mv:castOrder 0; schema:actor <.../tmdb/person/31> .
+\end{lstlisting}
+
+% ==========================================================================
+\section{Questions de compétence}
+
+\textbf{Q1. Existe-t-il des profils d’utilisateurs selon le budget des films qu’ils notent ?} Usage direct en recommandation : proposer des films de la gamme de budget qu’un utilisateur note le plus. Les notes viennent de MovieLens, le budget de TMDB.
+
+\textbf{Q2. Un utilisateur qui a aimé un film avec un acteur aime-t-il aussi les autres films de cet acteur ?} Elle teste la règle “parce que vous avez aimé un film avec cet acteur”, en isolant l’effet acteur de l’effet saga ou réalisateur. Acteurs, ordre au générique, sagas et réalisateurs viennent de TMDB.
+
+\textbf{Q3. Quels films divisent le plus les utilisateurs, et qu’ont-ils en commun ?} La dispersion se calcule avec MovieLens ; “ce qu’ils ont en commun” demande les genres, la durée, la langue, la date et les réalisateurs de TMDB. Un film clivant est un mauvais candidat à recommander à l’aveugle.
+
+% ==========================================================================
+\section{Requêtes SPARQL}\label{sec:requetes}
+
+Le RDF est chargé dans Corese-GUI, sans raisonnement. Chaque question demande plusieurs requêtes (section~\ref{sec:traduction}) ; voici l’exécution de la principale de chacune. Toutes les requêtes sont dans le rendu. Leurs résultats sont identiques à ceux de scripts Python indépendants qui recalculent les mêmes valeurs sans RDF.
+
+\imageoucadre{capture-q1-profils.png}{[CAPTURE : q1\_4\_profils.rq exécutée dans Corese]}{Q1 : exécution de q1\_4\_profils.rq}
+\imageoucadre{capture-q2-taux.png}{[CAPTURE : q2\_2\_taux\_global.rq exécutée dans Corese]}{Q2 : exécution de q2\_2\_taux\_global.rq}
+\imageoucadre{capture-q3-clivants.png}{[CAPTURE : q3\_2\_top\_clivants.rq exécutée dans Corese]}{Q3 : exécution de q3\_2\_top\_clivants.rq}
+
+% ==========================================================================
+\section{Traduction de la question en SPARQL}\label{sec:traduction}
+
+\textbf{Q1.} Un film au budget connu est un film qui a un triplet \fic{dbo:budget} (les 0 n’en produisent pas). Une note est reliée à son budget par \fic{?rev schema:itemReviewed/owl:sameAs/dbo:budget ?b}. Les terciles sont les budgets des films de rang $\lceil N/3 \rceil$ et $\lceil 2N/3 \rceil$. Le profil est un \fic{IF} imbriqué sur l’écart à la part globale ($\geq$ 25 points). La note moyenne d’un profil est pondérée par note. Enchaînement : une première requête donne $N$ = 6\,426 ; une deuxième en déduit les seuils par \fic{OFFSET 2141} et \fic{OFFSET 4283} ; les suivantes utilisent ces seuils. SPARQL n’accepte qu’une constante après \fic{OFFSET} : les valeurs sont recopiées à la main d’une requête à l’autre.
+
+\textbf{Q2.} La note centrée est la note moins la moyenne de l’utilisateur (sous-requête \fic{GROUP BY ?u}). “Aimé” devient \fic{?note - ?moy >= 0.5}, “acteur principal” \fic{mv:castOrder < 3}. Une paire est formée de deux notes du même utilisateur sur deux films différents qui partagent un acteur principal ; \fic{SELECT DISTINCT} sans l’acteur pour ne compter une paire qu’une fois. Les exclusions sont deux \fic{FILTER NOT EXISTS} (même \fic{schema:isPartOf}, même \fic{schema:director}). Taux observé et attendu sont deux \fic{AVG} sur les mêmes paires. SPARQL ne garde pas de résultat intermédiaire : les six requêtes Q2 recalculent la même jointure et diffèrent par l’agrégat final. La valeur d’une note est lue par deux triplets simples plutôt que par un chemin de propriétés : dans Corese, le chemin rendait la requête interminable.
+
+\textbf{Q3.} SPARQL 1.1 n’a pas d’écart-type : la requête calcule la variance \fic{AVG(?r*?r) - AVG(?r)*AVG(?r)} et trie dessus (même ordre que l’écart-type) ; la racine carrée est faite en Python, Corese n’en ayant pas. Les filtres sont dans un \fic{HAVING} ($\geq$ 30 notes, moyenne entre 3 et 4). Les médianes sont obtenues par tri et \fic{OFFSET} constant.
+
+En résumé, tout est calculé en SPARQL sauf la racine carrée de Q3 et le report des seuils d’une requête à l’autre (à la main).
+
+% ==========================================================================
+\section{Résultats et discussion}\label{sec:resultats}
+
+\subsection{Q1 : profils selon le budget}
+
+\begin{table}[H]\centering
+\caption{Q1 : résultats}
+\begin{tabular}{lr}
+\toprule
+films au budget connu & 6\,426 sur 9\,620 (33,2~\% exclus, 7,7~\% des notes) \\
+seuils petit / moyen / gros & 7,5 M\$ et 26 M\$ \\
+part globale des notes : petit / moyen / gros & 20,3~\% / 29,9~\% / 49,9~\% \\
+utilisateurs retenus ($\geq$ 20 films au budget connu) & 597 sur 610 \\
+profils gros budgets / mixte / petits budgets & 57 / 512 / 28 \\
+note moyenne gros budgets / mixte / petits budgets & 3,775 / 3,479 / 3,893 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Les gros budgets sont un tiers des films mais la moitié des notes. 85 utilisateurs sur 597 (14~\%) ont un profil marqué, et ces profils notent plus haut que les mixtes (+0,30 et +0,41 point). Limites : budgets en dollars courants, sans correction de l’inflation ; seulement 28 utilisateurs “petits budgets” ; les seuils (20 films, écart de 25 points) sont des choix.
+
+\subsection{Q2 : fidélité aux acteurs}
+
+\begin{table}[H]\centering
+\caption{Q2 : résultats}
+\begin{tabular}{lr}
+\toprule
+paires avant / après exclusions (saga, réalisateur) & 501\,902 / 455\,166 \\
+paires où A est aimé & 137\,178 \\
+taux observé / attendu / écart & 37,27~\% / 34,00~\% / +3,27 points \\
+écart en moyenne par utilisateur (567 utilisateurs) & +0,76 point \\
+part des paires fournie par les 10 premiers utilisateurs & 40,3~\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]\centering
+\caption{Q2 : 10 plus grands et 10 plus petits écarts par acteur, en points ($\geq$ 30 paires et 5 utilisateurs ; 462 acteurs)}
+\small
+\begin{tabular}{lrr@{\hspace{2em}}lrr}
+\toprule
+Acteur & paires & écart & Acteur & paires & écart \\
+\midrule
+Steve McQueen & 100 & +43,4 & Mickey Rourke & 30 & -30,7 \\
+Koichi Yamadera & 65 & +42,6 & Steve Guttenberg & 30 & -30,4 \\
+Dave Goelz & 40 & +42,6 & Jessica Alba & 39 & -29,1 \\
+George C. Scott & 41 & +40,0 & Leslie Mann & 33 & -27,2 \\
+Joseph Cotten & 71 & +39,9 & Elizabeth Perkins & 32 & -25,1 \\
+Tony Leung Chiu-wai & 61 & +35,6 & Aidan Quinn & 35 & -23,8 \\
+Song Kang-ho & 33 & +35,1 & Burt Reynolds & 60 & -23,3 \\
+Terry Gilliam & 58 & +34,2 & Kim Basinger & 37 & -22,6 \\
+Claude Rains & 31 & +33,7 & Chris O’Donnell & 46 & -22,2 \\
+Graham Chapman & 105 & +33,7 & Jason Segel & 37 & -21,5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+L’effet de l’acteur est faible : +3,27 points, et +0,76 quand chaque utilisateur pèse pareil. L’effet global vient donc surtout des utilisateurs qui fournissent beaucoup de paires. Les écarts par acteur sont grands mais reposent sur 30 à 105 paires.
+
+Limites : \fic{belongs_to_collection} est incomplet dans TMDB, donc certaines suites ne sont pas exclues ; un utilisateur choisit souvent un film pour son acteur (biais de sélection non mesurable) ; le minimum de 5 utilisateurs par acteur évite qu’un classement repose sur un seul utilisateur. Enfin, les requêtes forment des paires de notes : un film présent deux fois dans MovieLens (deux \fic{movieId} pour un même film TMDB) ajoute 24 paires (137\,178 au lieu de 137\,154), sans effet sur les taux au centième.
+
+\subsection{Q3 : films qui divisent}
+
+882 films ont au moins 30 notes ; 689 ont une moyenne entre 3 et 4.
+
+\begin{table}[H]\centering
+\caption{Q3 : 10 films les plus clivants et 10 plus consensuels (é.-t. : écart-type)}
+\small
+\begin{tabular}{lrrr@{\hspace{2em}}lrrr}
+\toprule
+Clivant & notes & moy. & é.-t. & Consensuel & notes & moy. & é.-t. \\
+\midrule
+The Thin Red Line & 35 & 3,30 & 1,39 & The Dirty Dozen & 32 & 3,97 & 0,56 \\
+The Girl with the Dragon Tattoo & 42 & 3,49 & 1,31 & The Martian & 48 & 4,00 & 0,57 \\
+First Knight & 54 & 3,08 & 1,29 & Matchstick Men & 34 & 3,72 & 0,57 \\
+Saw & 33 & 3,18 & 1,26 & The Last Samurai & 62 & 3,90 & 0,59 \\
+Akira & 39 & 3,74 & 1,26 & Crazy, Stupid, Love. & 31 & 3,98 & 0,59 \\
+American Pie 2 & 45 & 3,07 & 1,22 & Gran Torino & 46 & 3,95 & 0,62 \\
+Austin Powers 2 & 121 & 3,20 & 1,21 & Deliverance & 30 & 3,90 & 0,63 \\
+Conan the Barbarian & 31 & 3,26 & 1,20 & Edward Scissorhands & 80 & 3,70 & 0,63 \\
+West Side Story & 34 & 3,60 & 1,20 & Source Code & 34 & 3,60 & 0,64 \\
+Scream & 70 & 3,20 & 1,19 & Run Lola Run & 75 & 4,00 & 0,65 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]\centering
+\caption{Q3 : comparaison des groupes de 50 films (parts de genre en \% des films du groupe)}
+\begin{tabular}{lrrr}
+\toprule
+ & clivant & consensuel & tous (689) \\
+\midrule
+Comedy & 40 & 22 & 38,0 \\
+Romance & 26 & 14 & 17,9 \\
+Thriller & 18 & 38 & 25,0 \\
+Action & 26 & 38 & 30,2 \\
+durée médiane (min) & 113 & 116 & 114 \\
+non anglophones & 2~\% & 2~\% & 1,9~\% \\
+année médiane & 1996 & 2002 & 1998 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Les films clivants sont plus souvent des comédies et des romances, les consensuels plus souvent des thrillers et des films d’action ; les consensuels sont plus récents. La durée médiane est proche (113 et 116 min). Langue et réalisateurs ne distinguent pas les groupes (1 film non anglophone par groupe, aucun réalisateur avec plus de 2 films). Limites : avec 50 films par groupe, un film vaut 2 points et aucun test statistique n’a été fait ; les seuils (30 notes, moyenne entre 3 et 4, groupes de 50) sont des choix ; les notes vont de 0,5 à 5, d’où le filtre sur la moyenne.
+
+\subsection{Bilan}
+
+\textbf{Ce qui a marché.} La chaîne est reproductible : RMLMapper régénère un RDF identique octet pour octet, et les requêtes donnent dans Corese les mêmes valeurs que les scripts de vérification. La jointure par \fic{owl:sameAs} relie 99,7~\% des notes. Les calculs en plusieurs étapes (terciles, notes centrées, paires, variances, médianes) s’écrivent en SPARQL 1.1 standard.
+
+\textbf{Ce qui n’a pas marché.} RMLMapper refuse les IRI relatives sans \fic{@base}. Corese refuse \fic{HAVING} suivi d’\fic{ORDER BY}, pourtant valide en SPARQL 1.1 (contourné par une sous-requête). SPARQL n’a ni écart-type, ni médiane, ni \fic{OFFSET} calculé, d’où les valeurs recopiées à la main. Les requêtes Q2 sont lentes : chacune recalcule 531\,534 lignes intermédiaires. Le défaut des paires en double en Q2 a été trouvé par le prototype LLM (section~\ref{sec:llm}) et n’est pas corrigé.
+
+\textbf{Améliorations.} Former les paires Q2 sur les films (\fic{SELECT DISTINCT ?u ?A ?B}) ; corriger les budgets de l’inflation ; compléter les sagas mal rattachées ; faire varier les seuils et ajouter des tests statistiques ; stocker les paires Q2 dans un graphe nommé (\fic{INSERT}) pour ne pas les recalculer.
+
+% ==========================================================================
+\section{Traduction automatique par un LLM}\label{sec:llm}
+
+\textbf{Méthode.} Un script Python envoie une question à Claude Opus 5.5 (et Claude Haiku 5.5 pour comparaison), extrait la requête SPARQL de la réponse, l’exécute dans Corese avec une limite de 5 minutes et enregistre le résultat. Chaque appel est isolé, sans outil : le modèle ne voit que le prompt et ne peut pas lire nos requêtes. Le contexte donné varie sur cinq niveaux cumulatifs :
+
+\begin{table}[H]\centering
+\caption{Niveaux d’aide}
+\begin{tabular}{lp{12.8cm}}
+\toprule
+N0 & la question seule \\
+N1 & description du graphe : préfixes, sens de \fic{owl:sameAs}, modèle des notes et des rôles, exemple Turtle, profil des propriétés extrait du graphe \\
+N2 & 4 exemples question/requête plus simples que nos questions \\
+N3 & contraintes de Corese constatées pendant le projet (\fic{HAVING} + \fic{ORDER BY}, chemins de propriétés, fonctions absentes) \\
+N4 & boucle de correction : erreur, résultat vide ou dépassement renvoyé au modèle, 3 tentatives au plus \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Chaque question est posée sous forme vague (texte de la question) et précise (avec nos définitions). Les formes précises sont évaluées automatiquement contre nos valeurs ; les vagues à la main. 42 essais au total, résumés dans \fic{llm/resultats.md}.
+
+\begin{table}[H]\centering
+\caption{Formes précises. Partiel : une partie des valeurs ; nul : agrégats sur zéro donnée}
+\begin{tabular}{llll}
+\toprule
+& Q1 & Q2 & Q3 \\
+\midrule
+Opus N0 & nul & nul & erreur de syntaxe \\
+Opus N1 & > 5 min & correct & correct \\
+Opus N2 & > 5 min & > 5 min & correct \\
+Opus N3 & correct & correct & correct \\
+Opus N4 & partiel (2/6) & correct & correct \\
+Haiku N4 & partiel (2/6) & correct (2 tentatives) & correct \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Comparaison avec nos requêtes (Opus N3).} Les trois requêtes générées donnent nos taux et nos classements. En Q1, le modèle calcule les terciles dans une seule requête au lieu de trois. En Q2, il forme des paires de films et non de notes : 137\,154 paires au lieu de 137\,178, ce qui a révélé notre double comptage.
+
+\textbf{Formes vagues.} Sans nos définitions, le modèle choisit seul ses seuils. En Q2, il trouve environ +12 points, près de quatre fois notre écart. En Q3, sans filtre sur la moyenne, des films mal notés entrent dans le classement.
+
+\textbf{Discussion.} Le modèle a besoin de la description du graphe (sans elle, il invente le vocabulaire) et des contraintes de Corese (sans elles : 4 erreurs de syntaxe et 10 dépassements de temps). Les exemples n’apportent rien de mesurable. Une question vague donne une réponse qui dépend des seuils choisis par le modèle. Pistes : faire valider ses hypothèses avant de générer, découper les questions complexes en étapes. Limite : une seule exécution par configuration.
+
+\end{document}

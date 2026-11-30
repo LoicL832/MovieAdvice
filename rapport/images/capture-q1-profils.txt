@@ -1,0 +1,19 @@
+Fichier attendu : rapport/images/capture-q1-profils.png
+Légende : Exécution de q1_4_profils.rq dans Corese
+Section : 5. Requêtes SPARQL, sous-section "Q1 : queries/q1_4_profils.rq" (après le code de la requête)
+
+Contenu exact à capturer :
+- Corese (corese-command 4.6.2 en terminal, ou Corese-GUI) avec le graphe chargé :
+  rdf/genres.ttl, rdf/movielens.ttl, rdf/tmdb.ttl, rdf/vocab.ttl
+- la requête queries/q1_4_profils.rq (non modifiée) et son résultat de 3 lignes.
+
+Commande (depuis la racine du projet) :
+  java -Xmx6g -jar ../tools/corese/corese-command.jar query -i rdf/genres.ttl rdf/movielens.ttl rdf/tmdb.ttl rdf/vocab.ttl -q queries/q1_4_profils.rq -r csv
+
+Résultat attendu à l'écran (queries/resultats_corese/q1_4_profils.csv) :
+  profil,nbUtilisateurs,nbNotes,noteMoyenne
+  gros budgets,57,4299,3.7748313561293325
+  mixte,512,85786,3.4787552747534565
+  petits budgets,28,2794,3.8929849677881174
+
+Durée constatée : environ 2 min (chargement du graphe compris).

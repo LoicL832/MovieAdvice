@@ -1,0 +1,16 @@
+Fichier attendu : rapport/images/capture-q2-taux.png
+Légende : Exécution de q2_2_taux_global.rq dans Corese
+Section : 5. Requêtes SPARQL, sous-section "Q2 : queries/q2_2_taux_global.rq" (après le code de la requête)
+
+Contenu exact à capturer :
+- Corese (corese-command 4.6.2 en terminal, ou Corese-GUI) avec le graphe chargé :
+  rdf/genres.ttl, rdf/movielens.ttl, rdf/tmdb.ttl, rdf/vocab.ttl
+- la requête queries/q2_2_taux_global.rq (non modifiée) et son résultat d'une ligne.
+
+Commande (depuis la racine du projet) :
+  java -Xmx6g -jar ../tools/corese/corese-command.jar query -i rdf/genres.ttl rdf/movielens.ttl rdf/tmdb.ttl rdf/vocab.ttl -q queries/q2_2_taux_global.rq -r csv
+
+Résultat attendu à l'écran : voir queries/resultats_corese/q2_2_taux_global.csv
+(paires où A est aimé 137178, taux observé 37,27 %, taux attendu 34,00 %, écart +3,27 points).
+
+Durée : voir queries/resultats_corese/durees.txt (plusieurs minutes).

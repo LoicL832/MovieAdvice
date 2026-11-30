@@ -1,0 +1,154 @@
+OK    q1_1 | films avec budget | Corese 6426 | verify 6426
+OK    q1_1 | notes au budget connu | Corese 93110 | verify 93110
+OK    q1_1 | % films exclus | Corese 33.2016632016632 | verify 33.2
+OK    q1_1 | % notes exclues | Corese 7.661946130350271 | verify 7.7
+OK    q1_2 | seuil1 | Corese 7500000.0 | verify 7500000
+OK    q1_2 | seuil2 | Corese 26000000.0 | verify 26000000
+OK    q1_3 | 1-petit films | Corese 2163 | verify 2163
+OK    q1_3 | 1-petit notes | Corese 18884 | verify 18884
+OK    q1_3 | 1-petit % | Corese 20.28138760605735 | verify 20.28
+OK    q1_3 | 2-moyen films | Corese 2141 | verify 2141
+OK    q1_3 | 2-moyen notes | Corese 27794 | verify 27794
+OK    q1_3 | 2-moyen % | Corese 29.850714209000106 | verify 29.85
+OK    q1_3 | 3-gros films | Corese 2122 | verify 2122
+OK    q1_3 | 3-gros notes | Corese 46432 | verify 46432
+OK    q1_3 | 3-gros % | Corese 49.86789818494254 | verify 49.87
+OK    q1_4 | gros budgets utilisateurs | Corese 57 | verify 57
+OK    q1_4 | gros budgets notes | Corese 4299 | verify 4299
+OK    q1_4 | gros budgets moyenne | Corese 3.7748313561293325 | verify 3.7748
+OK    q1_4 | mixte utilisateurs | Corese 512 | verify 512
+OK    q1_4 | mixte notes | Corese 85786 | verify 85786
+OK    q1_4 | mixte moyenne | Corese 3.4787552747534565 | verify 3.4788
+OK    q1_4 | petits budgets utilisateurs | Corese 28 | verify 28
+OK    q1_4 | petits budgets notes | Corese 2794 | verify 2794
+OK    q1_4 | petits budgets moyenne | Corese 3.8929849677881174 | verify 3.893
+OK    q2_1 | paires avant | Corese 501902 | verify 501902
+OK    q2_1 | paires après | Corese 455166 | verify 455166
+OK    q2_2 | paires A aimé | Corese 137178 | verify 137178
+OK    q2_2 | taux observé | Corese 37.27128256717549500 | verify 37.27
+OK    q2_2 | taux attendu | Corese 34.0008284398835700 | verify 34.0
+OK    q2_2 | écart | Corese 3.27045412729192500 | verify 3.27
+OK    q2_3 | Steve McQueen | Corese 100 / 43.40 | verify Steve McQueen 100 / +43.40
+OK    q2_3 | Koichi Yamadera | Corese 65 / 42.60 | verify Koichi Yamadera 65 / +42.60
+OK    q2_3 | Dave Goelz | Corese 40 / 42.55 | verify Dave Goelz 40 / +42.55
+OK    q2_3 | George C. Scott | Corese 41 / 40.03 | verify George C. Scott 41 / +40.03
+OK    q2_3 | Joseph Cotten | Corese 71 / 39.87 | verify Joseph Cotten 71 / +39.87
+OK    q2_3 | Tony Leung Chiu-wai | Corese 61 / 35.64 | verify Tony Leung Chiu-wai 61 / +35.64
+OK    q2_3 | Song Kang-ho | Corese 33 / 35.12 | verify Song Kang-ho 33 / +35.12
+OK    q2_3 | Terry Gilliam | Corese 58 / 34.21 | verify Terry Gilliam 58 / +34.21
+OK    q2_3 | Claude Rains | Corese 31 / 33.72 | verify Claude Rains 31 / +33.72
+OK    q2_3 | Graham Chapman | Corese 105 / 33.71 | verify Graham Chapman 105 / +33.71
+OK    q2_4 | Mickey Rourke | Corese 30 / -30.70 | verify Mickey Rourke 30 / -30.70
+OK    q2_4 | Steve Guttenberg | Corese 30 / -30.37 | verify Steve Guttenberg 30 / -30.37
+OK    q2_4 | Jessica Alba | Corese 39 / -29.08 | verify Jessica Alba 39 / -29.08
+OK    q2_4 | Leslie Mann | Corese 33 / -27.15 | verify Leslie Mann 33 / -27.15
+OK    q2_4 | Elizabeth Perkins | Corese 32 / -25.06 | verify Elizabeth Perkins 32 / -25.06
+OK    q2_4 | Aidan Quinn | Corese 35 / -23.81 | verify Aidan Quinn 35 / -23.81
+OK    q2_4 | Burt Reynolds | Corese 60 / -23.28 | verify Burt Reynolds 60 / -23.28
+OK    q2_4 | Kim Basinger | Corese 37 / -22.61 | verify Kim Basinger 37 / -22.61
+OK    q2_4 | Chris O'Donnell | Corese 46 / -22.19 | verify Chris O'Donnell 46 / -22.19
+OK    q2_4 | Jason Segel | Corese 37 / -21.46 | verify Jason Segel 37 / -21.46
+OK    q2_5 | utilisateurs | Corese 567 | verify 567
+OK    q2_5 | observé moyen | Corese 33.24036614488457600 | verify 33.24
+OK    q2_5 | attendu moyen | Corese 32.47836094299933500 | verify 32.48
+OK    q2_5 | écart | Corese 0.76200520188524100 | verify 0.76
+OK    q2_6 | total paires | Corese 455166 | verify 455166
+OK    q2_6 | paires top 5 | Corese 134210 | verify 134210
+OK    q2_6 | % top 5 | Corese 29.485945786811843 | verify 29.5
+OK    q3_1 | films retenus | Corese 689 | verify 689
+OK    q3_2 | The Thin Red Line | Corese 35 / 1.9457 | verify 35 / 1.9457
+OK    q3_2 | The Girl with the Dragon Tattoo | Corese 42 / 1.7201 | verify 42 / 1.7201
+OK    q3_2 | First Knight | Corese 54 / 1.6551 | verify 54 / 1.6551
+OK    q3_2 | Saw | Corese 33 / 1.5882 | verify 33 / 1.5882
+OK    q3_2 | Akira | Corese 39 / 1.5753 | verify 39 / 1.5753
+OK    q3_2 | American Pie 2 | Corese 45 / 1.4956 | verify 45 / 1.4956
+OK    q3_2 | Austin Powers: The Spy Who Shagged Me | Corese 121 / 1.4648 | verify 121 / 1.4648
+OK    q3_2 | Conan the Barbarian | Corese 31 / 1.4495 | verify 31 / 1.4495
+OK    q3_2 | West Side Story | Corese 34 / 1.4379 | verify 34 / 1.4379
+OK    q3_2 | Scream | Corese 70 / 1.4100 | verify 70 / 1.4100
+OK    q3_3 | The Dirty Dozen | Corese 32 / 0.3115 | verify 32 / 0.3115
+OK    q3_3 | The Martian | Corese 48 / 0.3229 | verify 48 / 0.3229
+OK    q3_3 | Matchstick Men | Corese 34 / 0.3263 | verify 34 / 0.3263
+OK    q3_3 | The Last Samurai | Corese 62 / 0.3455 | verify 62 / 0.3455
+OK    q3_3 | Crazy, Stupid, Love. | Corese 31 / 0.3465 | verify 31 / 0.3465
+OK    q3_3 | Gran Torino | Corese 46 / 0.3829 | verify 46 / 0.3829
+OK    q3_3 | Deliverance | Corese 30 / 0.3900 | verify 30 / 0.3900
+OK    q3_3 | Edward Scissorhands | Corese 80 / 0.3975 | verify 80 / 0.3975
+OK    q3_3 | Source Code | Corese 34 / 0.4085 | verify 34 / 0.4085
+OK    q3_3 | Run Lola Run | Corese 75 / 0.4200 | verify 75 / 0.4200
+OK    q3_4 | clivant films | Corese 50 | verify 50
+OK    q3_4 | clivant durée moy. | Corese 117.56 | verify 117.56
+OK    q3_4 | clivant % non-en | Corese 2.0 | verify 2.0
+OK    q3_4 | clivant année moy. | Corese 1994.76 | verify 1994.76
+OK    q3_4 | consensuel films | Corese 50 | verify 50
+OK    q3_4 | consensuel durée moy. | Corese 118.56 | verify 118.56
+OK    q3_4 | consensuel % non-en | Corese 2.0 | verify 2.0
+OK    q3_4 | consensuel année moy. | Corese 1996.5 | verify 1996.5
+OK    q3_4 | tous films | Corese 689 | verify 689
+OK    q3_4 | tous durée moy. | Corese 116.33526850507982 | verify 116.34
+OK    q3_4 | tous % non-en | Corese 1.8867924528301887 | verify 1.9
+OK    q3_4 | tous année moy. | Corese 1995.6618287373005 | verify 1995.66
+OK    q3_5 | Action clivant | Corese 26.00 | verify 26.0
+OK    q3_5 | Action consensuel | Corese 38.00 | verify 38.0
+OK    q3_5 | Action tous | Corese 30.1886792452830200 | verify 30.2
+OK    q3_5 | Adventure clivant | Corese 26.00 | verify 26.0
+OK    q3_5 | Adventure consensuel | Corese 30.0 | verify 30.0
+OK    q3_5 | Adventure tous | Corese 27.1407837445573300 | verify 27.1
+OK    q3_5 | Animation clivant | Corese 4.00 | verify 4.0
+OK    q3_5 | Animation consensuel | Corese 6.00 | verify 6.0
+OK    q3_5 | Animation tous | Corese 8.4179970972423800 | verify 8.4
+OK    q3_5 | Comedy clivant | Corese 40.0 | verify 40.0
+OK    q3_5 | Comedy consensuel | Corese 22.00 | verify 22.0
+OK    q3_5 | Comedy tous | Corese 38.0261248185776500 | verify 38.0
+OK    q3_5 | Crime clivant | Corese 20.0 | verify 20.0
+OK    q3_5 | Crime consensuel | Corese 20.0 | verify 20.0
+OK    q3_5 | Crime tous | Corese 17.27140783744557400 | verify 17.3
+OK    q3_5 | Documentary clivant | Corese 0.0 | verify 0.0
+OK    q3_5 | Documentary consensuel | Corese 0.0 | verify 0.0
+OK    q3_5 | Documentary tous | Corese 0.580551523947750400 | verify 0.6
+OK    q3_5 | Drama clivant | Corese 42.00 | verify 42.0
+OK    q3_5 | Drama consensuel | Corese 46.00 | verify 46.0
+OK    q3_5 | Drama tous | Corese 40.2031930333817100 | verify 40.2
+OK    q3_5 | Family clivant | Corese 4.00 | verify 4.0
+OK    q3_5 | Family consensuel | Corese 4.00 | verify 4.0
+OK    q3_5 | Family tous | Corese 12.0464441219158200 | verify 12.0
+OK    q3_5 | Fantasy clivant | Corese 14.00 | verify 14.0
+OK    q3_5 | Fantasy consensuel | Corese 12.00 | verify 12.0
+OK    q3_5 | Fantasy tous | Corese 15.23947750362844600 | verify 15.2
+OK    q3_5 | History clivant | Corese 4.00 | verify 4.0
+OK    q3_5 | History consensuel | Corese 2.00 | verify 2.0
+OK    q3_5 | History tous | Corese 3.047895500725689500 | verify 3.0
+OK    q3_5 | Horror clivant | Corese 8.00 | verify 8.0
+OK    q3_5 | Horror consensuel | Corese 2.00 | verify 2.0
+OK    q3_5 | Horror tous | Corese 4.64441219158200300 | verify 4.6
+OK    q3_5 | Music clivant | Corese 2.00 | verify 2.0
+OK    q3_5 | Music consensuel | Corese 2.00 | verify 2.0
+OK    q3_5 | Music tous | Corese 2.322206095791001400 | verify 2.3
+OK    q3_5 | Mystery clivant | Corese 10.0 | verify 10.0
+OK    q3_5 | Mystery consensuel | Corese 8.00 | verify 8.0
+OK    q3_5 | Mystery tous | Corese 7.11175616835994200 | verify 7.1
+OK    q3_5 | Romance clivant | Corese 26.00 | verify 26.0
+OK    q3_5 | Romance consensuel | Corese 14.00 | verify 14.0
+OK    q3_5 | Romance tous | Corese 17.85195936139332400 | verify 17.9
+OK    q3_5 | Science Fiction clivant | Corese 24.00 | verify 24.0
+OK    q3_5 | Science Fiction consensuel | Corese 16.00 | verify 16.0
+OK    q3_5 | Science Fiction tous | Corese 17.70682148040638700 | verify 17.7
+OK    q3_5 | Thriller clivant | Corese 18.00 | verify 18.0
+OK    q3_5 | Thriller consensuel | Corese 38.00 | verify 38.0
+OK    q3_5 | Thriller tous | Corese 24.96371552975326600 | verify 25.0
+OK    q3_5 | War clivant | Corese 2.00 | verify 2.0
+OK    q3_5 | War consensuel | Corese 6.00 | verify 6.0
+OK    q3_5 | War tous | Corese 3.338171262699564400 | verify 3.3
+OK    q3_5 | Western clivant | Corese 0.0 | verify 0.0
+OK    q3_5 | Western consensuel | Corese 0.0 | verify 0.0
+OK    q3_5 | Western tous | Corese 1.74165457184325100 | verify 1.7
+OK    q3_6 | clivant | Corese Ethan Coen, George Lucas, Joel Coen, Stanley Kubrick, Stephen Sommers, Woody Allen | verify Ethan Coen, George Lucas, Joel Coen, Stanley Kubrick, Stephen Sommers, Woody Allen
+OK    q3_6 | consensuel | Corese Len Wiseman, Mike Newell, Ridley Scott, Terence Young, Tim Burton, Wolfgang Petersen | verify Len Wiseman, Mike Newell, Ridley Scott, Terence Young, Tim Burton, Wolfgang Petersen
+OK    q3_7 | clivant médiane | Corese 113.0 | verify 113.0
+OK    q3_7 | consensuel médiane | Corese 116.0 | verify 116.0
+OK    q3_7 | tous médiane | Corese 114.0 | verify 114.0
+OK    q3_8 | clivant médiane | Corese 1996.0 | verify 1996.0
+OK    q3_8 | consensuel médiane | Corese 2002.0 | verify 2002.0
+OK    q3_8 | tous médiane | Corese 1998.0 | verify 1998.0
+
+152 valeurs comparées, 0 écart(s)

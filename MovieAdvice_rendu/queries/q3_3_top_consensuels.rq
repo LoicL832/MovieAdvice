@@ -1,0 +1,20 @@
+# Q3.3 — Les 10 films les plus consensuels (plus petite dispersion des notes).
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+
+SELECT ?titre ?nbNotes ?moyenne ?variance
+WHERE {
+  {
+    SELECT ?film (COUNT(?r) AS ?nbNotes) (AVG(?r) AS ?moyenne)
+           ((AVG(?r * ?r) - AVG(?r) * AVG(?r)) AS ?variance)
+    WHERE {
+      ?review schema:itemReviewed/owl:sameAs ?film ;
+              schema:reviewRating/schema:ratingValue ?r .
+    }
+    GROUP BY ?film
+    HAVING (COUNT(?r) >= 30 && AVG(?r) >= 3 && AVG(?r) <= 4)
+  }
+  ?film schema:name ?titre .
+}
+ORDER BY ASC(?variance) ?film
+LIMIT 10

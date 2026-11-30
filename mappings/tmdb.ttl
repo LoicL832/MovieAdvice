@@ -10,9 +10,8 @@
 @prefix dbo:    <http://dbpedia.org/ontology/> .
 @prefix mv:     <http://example.org/movieadvice/vocab#> .
 
-# --------------------------------------------------------------------------- #
 # Films : un élément du tableau JSON = un film
-# --------------------------------------------------------------------------- #
+
 <#Movie>
     rml:logicalSource [
         rml:source "data/clean/tmdb_movies.json" ;
@@ -60,9 +59,9 @@
         rr:objectMap [ rr:template "https://www.imdb.com/title/{imdb_id}/" ]
     ] .
 
-# --------------------------------------------------------------------------- #
+
 # Sagas : objet "collection" de chaque film (null -> rien)
-# --------------------------------------------------------------------------- #
+
 <#Collection>
     rml:logicalSource [
         rml:source "data/clean/tmdb_movies.json" ;
@@ -78,16 +77,16 @@
         rr:objectMap [ rml:reference "name" ]
     ] .
 
-# --------------------------------------------------------------------------- #
+
 # Acteurs : chaque entrée de "cast" porte movie_id (ajouté au prétraitement),
 # ce qui permet de relier film, personne et rôle sans jointure.
-# --------------------------------------------------------------------------- #
+
 <#CastSource>
     rml:source "data/clean/tmdb_movies.json" ;
     rml:referenceFormulation ql:JSONPath ;
     rml:iterator "$[*].cast[*]" .
 
-<#MovieActor>                                            # lien direct film -> acteur
+<#MovieActor>                                      
     rml:logicalSource <#CastSource> ;
     rr:subjectMap [ rr:template "http://example.org/movieadvice/tmdb/movie/{movie_id}" ] ;
     rr:predicateObjectMap [
@@ -99,7 +98,7 @@
         rr:objectMap [ rr:template "http://example.org/movieadvice/tmdb/casting/{movie_id}-{id}" ]
     ] .
 
-<#Casting>                                               # rôle : porte l'ordre au générique
+<#Casting>                                               
     rml:logicalSource <#CastSource> ;
     rr:subjectMap [
         rr:template "http://example.org/movieadvice/tmdb/casting/{movie_id}-{id}" ;
@@ -125,9 +124,9 @@
         rr:objectMap [ rml:reference "name" ]
     ] .
 
-# --------------------------------------------------------------------------- #
+
 # Réalisateurs
-# --------------------------------------------------------------------------- #
+
 <#DirectorSource>
     rml:source "data/clean/tmdb_movies.json" ;
     rml:referenceFormulation ql:JSONPath ;

@@ -1,0 +1,17 @@
+# Q3.1 — Nombre de films retenus : au moins 30 notes MovieLens et moyenne entre 3 et 4.
+# Les notes sont regroupées par film TMDB (traversée de owl:sameAs).
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+
+SELECT (COUNT(?film) AS ?filmsRetenus)
+WHERE {
+  {
+    SELECT ?film
+    WHERE {
+      ?review schema:itemReviewed/owl:sameAs ?film ;
+              schema:reviewRating/schema:ratingValue ?r .
+    }
+    GROUP BY ?film
+    HAVING (COUNT(?r) >= 30 && AVG(?r) >= 3 && AVG(?r) <= 4)
+  }
+}

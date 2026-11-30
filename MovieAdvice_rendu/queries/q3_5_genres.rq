@@ -1,0 +1,59 @@
+# Q3.5 — Part de chaque genre dans chaque groupe (en % des films du groupe).
+# Chaque film du groupe est croisé avec les 19 genres communs ; ?a vaut 1 si le
+# film a ce genre, 0 sinon, donc AVG(?a) = part des films du groupe ayant ce genre.
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+
+SELECT ?nomGenre ?groupe (SUM(?a) AS ?nbFilms) ((100 * AVG(?a)) AS ?pct)
+WHERE {
+  {
+    {
+      SELECT ?film ("clivant" AS ?groupe)
+      WHERE {
+        {
+          SELECT ?film ((AVG(?r * ?r) - AVG(?r) * AVG(?r)) AS ?variance)
+          WHERE {
+            ?review schema:itemReviewed/owl:sameAs ?film ;
+                    schema:reviewRating/schema:ratingValue ?r .
+          }
+          GROUP BY ?film
+          HAVING (COUNT(?r) >= 30 && AVG(?r) >= 3 && AVG(?r) <= 4)
+        }
+      }
+      ORDER BY DESC(?variance) ?film
+      LIMIT 50
+    }
+    UNION
+    {
+      SELECT ?film ("consensuel" AS ?groupe)
+      WHERE {
+        {
+          SELECT ?film ((AVG(?r * ?r) - AVG(?r) * AVG(?r)) AS ?variance)
+          WHERE {
+            ?review schema:itemReviewed/owl:sameAs ?film ;
+                    schema:reviewRating/schema:ratingValue ?r .
+          }
+          GROUP BY ?film
+          HAVING (COUNT(?r) >= 30 && AVG(?r) >= 3 && AVG(?r) <= 4)
+        }
+      }
+      ORDER BY ASC(?variance) ?film
+      LIMIT 50
+    }
+    UNION
+    {
+      SELECT ?film ("tous" AS ?groupe)
+      WHERE {
+        ?review schema:itemReviewed/owl:sameAs ?film ;
+                schema:reviewRating/schema:ratingValue ?r .
+      }
+      GROUP BY ?film
+      HAVING (COUNT(?r) >= 30 && AVG(?r) >= 3 && AVG(?r) <= 4)
+    }
+  }
+  ?genre a schema:DefinedTerm ;
+         schema:name ?nomGenre .
+  BIND(IF(EXISTS { ?film schema:genre ?genre }, 1, 0) AS ?a)
+}
+GROUP BY ?nomGenre ?groupe
+ORDER BY ?nomGenre ?groupe

@@ -1,0 +1,3 @@
+# Contrôle : nombre total de triplets du graphe chargé dans Corese.
+SELECT (COUNT(*) AS ?triplets)
+WHERE { ?s ?p ?o }

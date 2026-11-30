@@ -1,0 +1,80 @@
+PREFIX schema: <http://schema.org/>
+PREFIX dbo:    <http://dbpedia.org/ontology/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?profil (COUNT(?user) AS ?nbUtilisateurs) (SUM(?sommeNotes) / SUM(?nbNotes) AS ?noteMoyenne)
+WHERE {
+  # ---- Agrégats par utilisateur (notes sur films au budget connu) ----
+  {
+    SELECT ?user (COUNT(?note) AS ?nbNotes) (SUM(?note) AS ?sommeNotes)
+           (SUM(?estPetit) AS ?nbPetit) (SUM(?estGros) AS ?nbGros)
+    WHERE {
+      {
+        # Tercile de chaque valeur de budget
+        SELECT ?b ?estPetit ?estGros
+        WHERE {
+          { SELECT (COUNT(DISTINCT ?f0) AS ?N) WHERE { ?f0 dbo:budget ?b0 } }
+          {
+            SELECT ?b ?n1 (SUM(?n2) AS ?cumLE)
+            WHERE {
+              { SELECT ?b  (COUNT(DISTINCT ?f1) AS ?n1) WHERE { ?f1 dbo:budget ?b  } GROUP BY ?b  }
+              { SELECT ?b2 (COUNT(DISTINCT ?f2) AS ?n2) WHERE { ?f2 dbo:budget ?b2 } GROUP BY ?b2 }
+              FILTER (?b2 <= ?b)
+            }
+            GROUP BY ?b ?n1
+          }
+          BIND (?cumLE - ?n1 AS ?avant)
+          BIND (IF(?avant < ?N / 3, 1, 0) AS ?estPetit)
+          BIND (IF(?avant >= 2 * ?N / 3, 1, 0) AS ?estGros)
+        }
+      }
+      ?filmTMDB dbo:budget ?b .
+      ?filmML owl:sameAs ?filmTMDB .
+      ?review schema:itemReviewed ?filmML .
+      ?review schema:author ?user .
+      ?review schema:reviewRating ?rating .
+      ?rating schema:ratingValue ?note .
+    }
+    GROUP BY ?user
+  }
+  FILTER (?nbNotes >= 20)
+
+  # ---- Agrégats globaux (toutes les notes sur films au budget connu) ----
+  {
+    SELECT (COUNT(?noteG) AS ?nbGlobal)
+           (SUM(?estPetitG) AS ?nbPetitGlobal) (SUM(?estGrosG) AS ?nbGrosGlobal)
+    WHERE {
+      {
+        SELECT ?bG ?estPetitG ?estGrosG
+        WHERE {
+          { SELECT (COUNT(DISTINCT ?g0) AS ?NG) WHERE { ?g0 dbo:budget ?c0 } }
+          {
+            SELECT ?bG ?m1 (SUM(?m2) AS ?cumLEG)
+            WHERE {
+              { SELECT ?bG (COUNT(DISTINCT ?g1) AS ?m1) WHERE { ?g1 dbo:budget ?bG } GROUP BY ?bG }
+              { SELECT ?c2 (COUNT(DISTINCT ?g2) AS ?m2) WHERE { ?g2 dbo:budget ?c2 } GROUP BY ?c2 }
+              FILTER (?c2 <= ?bG)
+            }
+            GROUP BY ?bG ?m1
+          }
+          BIND (?cumLEG - ?m1 AS ?avantG)
+          BIND (IF(?avantG < ?NG / 3, 1, 0) AS ?estPetitG)
+          BIND (IF(?avantG >= 2 * ?NG / 3, 1, 0) AS ?estGrosG)
+        }
+      }
+      ?filmTMDBG dbo:budget ?bG .
+      ?filmMLG owl:sameAs ?filmTMDBG .
+      ?reviewG schema:itemReviewed ?filmMLG .
+      ?reviewG schema:reviewRating ?ratingG .
+      ?ratingG schema:ratingValue ?noteG .
+    }
+  }
+
+  BIND (?nbGros  / ?nbNotes - ?nbGrosGlobal  / ?nbGlobal AS ?ecartGros)
+  BIND (?nbPetit / ?nbNotes - ?nbPetitGlobal / ?nbGlobal AS ?ecartPetit)
+  BIND (IF(?ecartGros >= 0.25, "gros budgets",
+        IF(?ecartPetit >= 0.25, "petits budgets", "mixte")) AS ?profil)
+}
+GROUP BY ?profil
+ORDER BY ?profil

@@ -1,0 +1,12 @@
+classe,espace,nb
+http://schema.org/DefinedTerm,http://example.org/movieadvice/genre/,19
+http://schema.org/Movie,http://example.org/movieadvice/movielens/movie/,9742
+http://schema.org/Movie,http://example.org/movieadvice/tmdb/movie/,9620
+http://schema.org/MovieSeries,http://example.org/movieadvice/tmdb/collection/,1162
+http://schema.org/PerformanceRole,http://example.org/movieadvice/tmdb/casting/,93011
+http://schema.org/Person,http://example.org/movieadvice/movielens/user/,610
+http://schema.org/Person,http://example.org/movieadvice/tmdb/person/,42488
+http://schema.org/Rating,http://example.org/movieadvice/movielens/rating/,100836
+http://schema.org/Review,http://example.org/movieadvice/movielens/review/,100836
+http://www.w3.org/1999/02/22-rdf-syntax-ns#Property,http://example.org/movieadvice/,2
+

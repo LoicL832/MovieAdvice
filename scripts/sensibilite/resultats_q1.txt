@@ -1,0 +1,7 @@
+seuils : 7,500,000 $ et 26,000,000 $ ; parts globales : petit 20.28 %, gros 49.87 %
+variante               retenus  gros    moy  mixte    moy petits    moy
+min_films=10               610    57  3.775    525  3.479     28  3.893
+min_films=20 (réf.)        597    57  3.775    512  3.479     28  3.893
+min_films=50               375    19  3.737    339  3.462     17  3.893
+ecart=15                   597   160  3.607    371  3.463     66  3.640
+ecart=35                   597    19  4.092    569  3.496      9  3.970

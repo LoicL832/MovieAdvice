@@ -1,0 +1,66 @@
+### Classement sans minimum d'utilisateurs : acteurs avec >= 30 paires où A est aimé,
+### triés par nombre de paires venant d'un seul utilisateur (utilisateurs = 1 ou 2)
+  Masako Nozawa : 110 paires, 1 utilisateur(s)
+  Frank Welker : 56 paires, 1 utilisateur(s)
+  Ginger Rogers : 36 paires, 2 utilisateur(s)
+
+### Collections TMDB des films cités (films reliés à MovieLens)
+  AVP: Alien vs. Predator (2004) : AVP Collection
+  Alien (1979) : Alien Collection
+  Alien Nation (1988) : aucune collection
+  Alien Resurrection (1997) : Alien Collection
+  Alien from L.A. (1988) : Alien from L.A. Collection
+  Alien: Covenant (2017) : Prometheus Collection
+  Aliens (1986) : Alien Collection
+  Aliens vs Predator: Requiem (2007) : AVP Collection
+  Alien³ (1992) : Alien Collection
+  Assassin's Creed (2016) : aucune collection
+  Codependent Lesbian Space Alien Seeks Same (2012) : aucune collection
+  Cowboys & Aliens (2011) : aucune collection
+  Creed (2015) : Creed Collection
+  Dragon Ball GT: A Hero's Legacy (1997) : aucune collection
+  Dragon Ball Z: Bardock - The Father of Goku (1990) : aucune collection
+  Dragon Ball Z: Battle of Gods (2013) : Dragon Ball Z Collection
+  Dragon Ball Z: Bio-Broly (1994) : Dragon Ball Z Collection
+  Dragon Ball Z: Bojack Unbound (1993) : Dragon Ball Z Collection
+  Dragon Ball Z: Broly - Second Coming (1994) : Dragon Ball Z Collection
+  Dragon Ball Z: Broly - The Legendary Super Saiyan (1993) : Dragon Ball Z Collection
+  Dragon Ball Z: Cooler's Revenge (1991) : Dragon Ball Z Collection
+  Dragon Ball Z: Dead Zone (1989) : Dragon Ball Z Collection
+  Dragon Ball Z: Lord Slug (1991) : Dragon Ball Z Collection
+  Dragon Ball Z: Resurrection 'F' (2015) : Dragon Ball Z Collection
+  Dragon Ball Z: Super Android 13! (1992) : Dragon Ball Z Collection
+  Dragon Ball Z: The History of Trunks (1993) : aucune collection
+  Dragon Ball Z: The Return of Cooler (1992) : Dragon Ball Z Collection
+  Dragon Ball Z: The Tree of Might (1990) : Dragon Ball Z Collection
+  Dragon Ball Z: The World's Strongest (1990) : Dragon Ball Z Collection
+  Dragon Ball: Curse of the Blood Rubies (1986) : Dragon Ball Collection
+  Dragon Ball: Mystical Adventure (1988) : Dragon Ball Collection
+  Dragon Ball: Sleeping Princess in Devil's Castle (1987) : Dragon Ball Collection
+  Dragon Ball: The Path to Power (1996) : Dragon Ball Collection
+  Empire of Dreams: The Story of the Star Wars Trilogy (2004) : aucune collection
+  Evil Aliens (2006) : aucune collection
+  How to Lose Friends & Alienate People (2008) : aucune collection
+  Monsters vs Aliens (2009) : aucune collection
+  Mutant Aliens (2002) : aucune collection
+  My Stepmother Is an Alien (1988) : aucune collection
+  Prometheus (2012) : Prometheus Collection
+  Rocky (1976) : Rocky Collection
+  Rocky Balboa (2006) : Rocky Collection
+  Rocky II (1979) : Rocky Collection
+  Rocky III (1982) : Rocky Collection
+  Rocky IV (1985) : Rocky Collection
+  Rocky V (1990) : Rocky Collection
+  Rogue One: A Star Wars Story (2016) : aucune collection
+  Solo: A Star Wars Story (2018) : aucune collection
+  Star Wars (1977) : Star Wars Collection
+  Star Wars: Episode I - The Phantom Menace (1999) : Star Wars Collection
+  Star Wars: Episode II - Attack of the Clones (2002) : Star Wars Collection
+  Star Wars: Episode III - Revenge of the Sith (2005) : Star Wars Collection
+  Star Wars: The Clone Wars (2008) : aucune collection
+  Star Wars: The Force Awakens (2015) : Star Wars Collection
+  Star Wars: The Last Jedi (2017) : Star Wars Collection
+  The Adventures of Rocky & Bullwinkle (2000) : aucune collection
+  The Rocky Horror Picture Show (1975) : The Rocky Horror Picture Show Collection
+  The Rocky Horror Picture Show: Let's Do the Time Warp Again (2016) : aucune collection
+  The Star Wars Holiday Special (1978) : aucune collection

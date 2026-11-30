@@ -1,0 +1,37 @@
+Fichier attendu : rapport/images/schema-modele.png
+Légende : Schéma du modèle RDF (classes et propriétés)
+Section : 3. Modélisation RDF, sous-section "Schéma du modèle" (après la version texte)
+
+Contenu exact : diagramme produit à partir du code Mermaid ci-dessous
+(par exemple sur https://mermaid.live, export PNG, largeur environ 1600 px).
+Il reprend les patrons d'IRI et les propriétés des mappings (mappings/*.ttl).
+
+```mermaid
+flowchart LR
+  U["schema:Person<br/>movielens/user/{u}"]
+  R["schema:Review<br/>movielens/review/{u}-{m}<br/>schema:dateCreated (xsd:dateTime)"]
+  RT["schema:Rating<br/>movielens/rating/{u}-{m}<br/>schema:ratingValue, worstRating, bestRating"]
+  ML["schema:Movie<br/>movielens/movie/{m}<br/>schema:name, schema:alternateName"]
+  T["schema:Movie<br/>tmdb/movie/{t}<br/>schema:name, schema:datePublished, schema:duration<br/>dbo:budget, dbo:gross"]
+  G["schema:DefinedTerm<br/>genre/{slug}"]
+  P["schema:Person<br/>tmdb/person/{p}<br/>schema:name"]
+  C["schema:PerformanceRole<br/>tmdb/casting/{t}-{p}<br/>mv:castOrder (xsd:integer)"]
+  S["schema:MovieSeries<br/>tmdb/collection/{c}<br/>schema:name"]
+  L["IRI Lexvo<br/>lexvo.org/id/iso639-1/{code}"]
+  I["page IMDb<br/>imdb.com/title/{imdbId}/"]
+
+  R -- schema:author --> U
+  R -- schema:itemReviewed --> ML
+  R -- schema:reviewRating --> RT
+  ML -- owl:sameAs --> T
+  ML -- schema:genre --> G
+  T -- schema:genre --> G
+  T -- schema:actor --> P
+  T -- schema:director --> P
+  T -- mv:casting --> C
+  C -- schema:actor --> P
+  T -- schema:isPartOf --> S
+  T -- schema:inLanguage --> L
+  ML -- schema:sameAs --> I
+  T -- schema:sameAs --> I
+```

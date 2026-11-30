@@ -1,0 +1,9 @@
+# Contrôle : nombre de ressources par classe et par espace d'IRI
+# (distingue les films MovieLens des films TMDB, tous deux schema:Movie).
+SELECT ?classe ?espace (COUNT(DISTINCT ?s) AS ?nb)
+WHERE {
+  ?s a ?classe .
+  BIND (REPLACE(STR(?s), "/[^/]*$", "/") AS ?espace)
+}
+GROUP BY ?classe ?espace
+ORDER BY ?classe ?espace

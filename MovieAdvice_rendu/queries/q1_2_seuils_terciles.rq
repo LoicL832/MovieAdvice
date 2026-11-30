@@ -1,0 +1,28 @@
+# Q1.2 — Seuils des terciles de budget.
+# Les N films au budget connu (N = 6426, donné par Q1.1) sont triés par budget :
+#   seuil1 = budget du film de rang ceil(N/3)  = 2142 -> OFFSET 2141
+#   seuil2 = budget du film de rang ceil(2N/3) = 4284 -> OFFSET 4283
+# SPARQL n'accepte qu'une constante après OFFSET : les deux valeurs sont reportées
+# à la main depuis Q1.1 (à recalculer si les données changent).
+# Catégories : petit <= seuil1 < moyen <= seuil2 < gros.
+PREFIX dbo: <http://dbpedia.org/ontology/>
+
+SELECT ?seuil ?budget
+WHERE {
+  {
+    SELECT ("seuil1" AS ?seuil) ?budget
+    WHERE { ?f dbo:budget ?budget }
+    ORDER BY ?budget
+    OFFSET 2141
+    LIMIT 1
+  }
+  UNION
+  {
+    SELECT ("seuil2" AS ?seuil) ?budget
+    WHERE { ?f dbo:budget ?budget }
+    ORDER BY ?budget
+    OFFSET 4283
+    LIMIT 1
+  }
+}
+ORDER BY ?seuil

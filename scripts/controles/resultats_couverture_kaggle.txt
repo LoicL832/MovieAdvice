@@ -1,0 +1,5 @@
+CSV Kaggle : 10866 lignes
+films MovieLens couverts : 6214 / 9742
+notes couvertes : 88606 / 100836 (87.9 %)
+titres avec mojibake (Ã ou Â) : 144 ; exemples : Belli di papÃ , AutÃ³mata, Suite FranÃ§aise
+API TMDB : films couverts 9619 / 9742 ; notes couvertes 100512 / 100836 (99.7 %)

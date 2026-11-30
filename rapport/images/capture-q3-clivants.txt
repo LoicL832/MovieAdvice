@@ -1,0 +1,16 @@
+Fichier attendu : rapport/images/capture-q3-clivants.png
+Légende : Exécution de q3_2_top_clivants.rq dans Corese
+Section : 5. Requêtes SPARQL, sous-section "Q3 : queries/q3_2_top_clivants.rq" (après le code de la requête)
+
+Contenu exact à capturer :
+- Corese (corese-command 4.6.2 en terminal, ou Corese-GUI) avec le graphe chargé :
+  rdf/genres.ttl, rdf/movielens.ttl, rdf/tmdb.ttl, rdf/vocab.ttl
+- la requête queries/q3_2_top_clivants.rq (non modifiée) et ses 10 lignes de résultat.
+
+Commande (depuis la racine du projet) :
+  java -Xmx6g -jar ../tools/corese/corese-command.jar query -i rdf/genres.ttl rdf/movielens.ttl rdf/tmdb.ttl rdf/vocab.ttl -q queries/q3_2_top_clivants.rq -r csv
+
+Résultat attendu à l'écran : voir queries/resultats_corese/q3_2_top_clivants.csv
+(première ligne : The Thin Red Line, 35 notes, moyenne 3,3, variance 1,9457 ; dernière : Scream, 70, 3,2, 1,41).
+
+Durée constatée : environ 2 min (chargement du graphe compris).

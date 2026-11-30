@@ -1,0 +1,5 @@
+films MovieLens : 9742 ; notes : 100836 ; utilisateurs : 610
+lignes de links.csv : 9742 ; sans tmdbId : 8 ; tmdbId distincts demandés à l'API : 9733
+tmdbId introuvables sur l'API : 113 (motifs : {404: 113})
+liens valides après prétraitement : 9619 ; films MovieLens non reliés : 123 (1.26 %)
+notes sur un film non relié : 324 / 100836 (0.32 %)

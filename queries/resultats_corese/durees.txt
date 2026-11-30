@@ -1,0 +1,19 @@
+q3_1_films_retenus 142 s
+q1_1_budget_connu 105 s
+q1_2_seuils_terciles 119 s
+q1_3_parts_globales 142 s
+q1_4_profils 129 s
+q3_2_top_clivants 117 s
+q3_3_top_consensuels 126 s
+q3_4_comparaison 168 s
+q3_5_genres 173 s
+q3_6_realisateurs 134 s
+q3_7_mediane_duree 149 s
+q3_8_mediane_annee 146 s
+q2_1_paires 542 s
+q2_2_taux_global 530 s
+q2_3_acteurs_plus_grand_ecart 463 s
+q2_4_acteurs_plus_petit_ecart 316 s
+q2_5_taux_par_utilisateur 358 s
+q2_6_concentration 665 s
+controles_stats_triplets (chargement du graphe + comptage) 77 s

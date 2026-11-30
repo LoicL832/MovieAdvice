@@ -1,0 +1,74 @@
+# Q2.3 — Les 10 acteurs avec le plus grand écart (observé - attendu).
+# Une paire compte pour chaque acteur principal commun à A et B. Acteur retenu s'il
+# apparaît dans au moins 30 paires où A est aimé, fournies par au moins 5 utilisateurs
+# différents (sinon un seul fan d'une saga, ex. Dragon Ball Z, fait le classement).
+# (FILTER après regroupement au lieu de HAVING : Corese refuse HAVING suivi d'ORDER BY.)
+# Définitions communes aux requêtes Q2 :
+#   paire (A, B) : deux notes du même utilisateur sur deux films TMDB différents
+#     ayant au moins un acteur principal (mv:castOrder < 3) commun ;
+#   film aimé : note - moyenne de l'utilisateur (sur toutes ses notes) >= +0,5.
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX mv:     <http://example.org/movieadvice/vocab#>
+
+SELECT ?acteur ?paires ?nbUtilisateurs ?tauxObserve ?tauxAttendu ?ecartPoints
+WHERE {
+  {
+    SELECT ?act (COUNT(*) AS ?paires) (COUNT(DISTINCT ?u) AS ?nbUtilisateurs)
+           ((100 * AVG(?bAime)) AS ?tauxObserve)
+           ((100 * AVG(?pAime)) AS ?tauxAttendu)
+           ((100 * (AVG(?bAime) - AVG(?pAime))) AS ?ecartPoints)
+    WHERE {
+    # par utilisateur : note moyenne (?moy) et part de ses films aimés (?pAime), sur toutes ses notes
+    {
+      SELECT ?u ?moy (AVG(IF(?r - ?moy >= 0.5, 1, 0)) AS ?pAime)
+      WHERE {
+        {
+          SELECT ?u (AVG(?r0) AS ?moy)
+          WHERE { ?rv0 schema:author ?u . ?rv0 schema:reviewRating ?rt0 . ?rt0 schema:ratingValue ?r0 . }
+          GROUP BY ?u
+        }
+        ?rv schema:author ?u . ?rv schema:reviewRating ?rt . ?rt schema:ratingValue ?r .
+      }
+      GROUP BY ?u ?moy
+    }
+    {
+      SELECT DISTINCT ?u ?rA ?rB ?A ?B ?noteA ?noteB ?act
+      WHERE {
+        # Motifs simples, sans chemin de propriétés (a/b) : dans Corese, un chemin
+        # au milieu de cette jointure fait exploser le temps de calcul.
+        ?rA schema:author ?u .
+        ?rA schema:itemReviewed ?mlA .
+        ?rA schema:reviewRating ?ratA .
+        ?ratA schema:ratingValue ?noteA .
+        ?mlA owl:sameAs ?A .
+        ?A mv:casting ?cA .
+        ?cA mv:castOrder ?oA .
+        FILTER (?oA < 3)
+        ?cA schema:actor ?act .
+        ?cB schema:actor ?act .
+        ?cB mv:castOrder ?oB .
+        FILTER (?oB < 3)
+        ?B mv:casting ?cB .
+        FILTER (?A != ?B)
+        ?mlB owl:sameAs ?B .
+        ?rB schema:itemReviewed ?mlB .
+        ?rB schema:author ?u .
+        ?rB schema:reviewRating ?ratB .
+        ?ratB schema:ratingValue ?noteB .
+      }
+    }
+    # exclusions : même saga, ou au moins un réalisateur commun
+    FILTER NOT EXISTS { ?A schema:isPartOf ?col . ?B schema:isPartOf ?col }
+    FILTER NOT EXISTS { ?A schema:director ?d . ?B schema:director ?d }
+    # A aimé (note centrée >= +0,5) ; ?bAime = 1 si B aimé
+    FILTER (?noteA - ?moy >= 0.5)
+    BIND (IF(?noteB - ?moy >= 0.5, 1, 0) AS ?bAime)
+    }
+    GROUP BY ?act
+  }
+  FILTER (?paires >= 30 && ?nbUtilisateurs >= 5)
+  ?act schema:name ?acteur .
+}
+ORDER BY DESC(?ecartPoints) ?acteur
+LIMIT 10

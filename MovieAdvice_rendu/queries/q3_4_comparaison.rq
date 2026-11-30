@@ -1,0 +1,68 @@
+# Q3.4 — Comparaison des groupes : 50 plus clivants, 50 plus consensuels, et tous
+# les films retenus (référence). Pour chaque groupe : durée moyenne, part des films
+# non anglophones, année de sortie moyenne.
+# Les médianes sont calculées par q3_7_mediane_duree.rq et q3_8_mediane_annee.rq.
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?groupe (COUNT(?film) AS ?nbFilms)
+       (AVG(?minutes) AS ?dureeMoyenne)
+       ((100 * SUM(?nonAnglais) / COUNT(?film)) AS ?pctNonAnglais)
+       (AVG(?annee) AS ?anneeMoyenne)
+WHERE {
+  {
+    {
+      SELECT ?film ("clivant" AS ?groupe)
+      WHERE {
+        {
+          SELECT ?film ((AVG(?r * ?r) - AVG(?r) * AVG(?r)) AS ?variance)
+          WHERE {
+            ?review schema:itemReviewed/owl:sameAs ?film ;
+                    schema:reviewRating/schema:ratingValue ?r .
+          }
+          GROUP BY ?film
+          HAVING (COUNT(?r) >= 30 && AVG(?r) >= 3 && AVG(?r) <= 4)
+        }
+      }
+      ORDER BY DESC(?variance) ?film
+      LIMIT 50
+    }
+    UNION
+    {
+      SELECT ?film ("consensuel" AS ?groupe)
+      WHERE {
+        {
+          SELECT ?film ((AVG(?r * ?r) - AVG(?r) * AVG(?r)) AS ?variance)
+          WHERE {
+            ?review schema:itemReviewed/owl:sameAs ?film ;
+                    schema:reviewRating/schema:ratingValue ?r .
+          }
+          GROUP BY ?film
+          HAVING (COUNT(?r) >= 30 && AVG(?r) >= 3 && AVG(?r) <= 4)
+        }
+      }
+      ORDER BY ASC(?variance) ?film
+      LIMIT 50
+    }
+    UNION
+    {
+      SELECT ?film ("tous" AS ?groupe)
+      WHERE {
+        ?review schema:itemReviewed/owl:sameAs ?film ;
+                schema:reviewRating/schema:ratingValue ?r .
+      }
+      GROUP BY ?film
+      HAVING (COUNT(?r) >= 30 && AVG(?r) >= 3 && AVG(?r) <= 4)
+    }
+  }
+  # "PT81M" -> 81
+  OPTIONAL { ?film schema:duration ?d .
+             BIND(xsd:integer(STRBEFORE(STRAFTER(STR(?d), "PT"), "M")) AS ?minutes) }
+  OPTIONAL { ?film schema:inLanguage ?langue }
+  BIND(IF(BOUND(?langue) && ?langue != <http://lexvo.org/id/iso639-1/en>, 1, 0) AS ?nonAnglais)
+  OPTIONAL { ?film schema:datePublished ?date .
+             BIND(xsd:integer(SUBSTR(STR(?date), 1, 4)) AS ?annee) }
+}
+GROUP BY ?groupe
+ORDER BY ?groupe
