@@ -1,0 +1,30 @@
+```sparql
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?filmTMDB ?titre ?nbNotes ?noteMoyenne ?variance
+WHERE {
+  {
+    SELECT ?filmTMDB
+           (SAMPLE(?nom) AS ?titre)
+           (COUNT(?note) AS ?nbNotes)
+           (AVG(?note) AS ?noteMoyenne)
+           (AVG(?note * ?note) AS ?moyenneCarres)
+    WHERE {
+      ?review schema:itemReviewed ?filmML ;
+              schema:reviewRating ?rating .
+      ?rating schema:ratingValue ?note .
+      ?filmML owl:sameAs ?filmTMDB .
+      ?filmTMDB schema:name ?nom .
+    }
+    GROUP BY ?filmTMDB
+    HAVING (COUNT(?note) >= 30 && AVG(?note) >= 3 && AVG(?note) <= 4)
+  }
+  BIND (?moyenneCarres - ?noteMoyenne * ?noteMoyenne AS ?variance)
+}
+ORDER BY DESC(?variance)
+LIMIT 10
+```
+
+SPARQL 1.1 n'a pas de fonction racine carrée. La requête renvoie donc la variance de population, calculée comme E[X²] − E[X]². Le classement est identique à celui par écart-type, qu'on obtient en prenant la racine carrée du résultat. Les notes sont regroupées par film TMDB : les doublons MovieLens qui pointent vers le même film TMDB sont fusionnés, et les 113 films sans équivalent TMDB sont exclus.

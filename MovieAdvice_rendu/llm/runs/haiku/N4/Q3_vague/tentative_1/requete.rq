@@ -1,0 +1,27 @@
+PREFIX schema: <http://schema.org/>
+
+SELECT ?titre ?nbNotes ?noteMoyenne ?variance ?genres
+WHERE {
+  {
+    SELECT ?filmML (COUNT(?note) AS ?nbNotes) (AVG(?note) AS ?noteMoyenne)
+           (AVG(?note * ?note) - AVG(?note) * AVG(?note) AS ?variance)
+    WHERE {
+      ?review schema:itemReviewed ?filmML .
+      ?review schema:reviewRating ?rating .
+      ?rating schema:ratingValue ?note .
+    }
+    GROUP BY ?filmML
+    HAVING (COUNT(?note) >= 50)
+  }
+  ?filmML schema:name ?titre .
+  OPTIONAL {
+    SELECT ?filmML (GROUP_CONCAT(?nomGenre; separator=", ") AS ?genres)
+    WHERE {
+      ?filmML schema:genre ?g .
+      ?g schema:name ?nomGenre .
+    }
+    GROUP BY ?filmML
+  }
+}
+ORDER BY DESC(?variance)
+LIMIT 20

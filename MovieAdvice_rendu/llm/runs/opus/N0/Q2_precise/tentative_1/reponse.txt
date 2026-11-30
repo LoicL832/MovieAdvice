@@ -1,0 +1,61 @@
+```sparql
+PREFIX mv:  <http://example.org/movies#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT
+  (COUNT(*)                          AS ?nPairesAAime)
+  (AVG(?likedB)                      AS ?tauxObserve)
+  (AVG(?pUser)                       AS ?tauxAttendu)
+  ((AVG(?likedB) - AVG(?pUser))      AS ?ecart)
+WHERE {
+  # Moyenne des notes MovieLens de chaque utilisateur
+  {
+    SELECT ?u (AVG(xsd:decimal(?v)) AS ?mean)
+    WHERE { ?r mv:user ?u ; mv:rating ?v . }
+    GROUP BY ?u
+  }
+
+  # Part des films aimés par l'utilisateur, sur toutes ses notes
+  {
+    SELECT ?u (AVG(IF(xsd:decimal(?v) - ?m2 >= 0.5, 1.0, 0.0)) AS ?pUser)
+    WHERE {
+      {
+        SELECT ?u (AVG(xsd:decimal(?v2)) AS ?m2)
+        WHERE { ?r2 mv:user ?u ; mv:rating ?v2 . }
+        GROUP BY ?u
+      }
+      ?r mv:user ?u ; mv:rating ?v .
+    }
+    GROUP BY ?u
+  }
+
+  # Paires ordonnées distinctes (A, B) notées par l'utilisateur, avec au moins
+  # un acteur principal commun, hors même saga et hors réalisateur commun
+  {
+    SELECT DISTINCT ?u ?a ?b
+    WHERE {
+      ?ca mv:actor ?act ; mv:castOrder ?oa .
+      FILTER(?oa < 3)
+      ?cb mv:actor ?act ; mv:castOrder ?ob .
+      FILTER(?ob < 3)
+      ?a mv:hasCast ?ca ; mv:tmdbId ?ta .
+      ?b mv:hasCast ?cb ; mv:tmdbId ?tb .
+      FILTER(?a != ?b)
+      ?ra mv:user ?u ; mv:movie ?a .
+      ?rb mv:user ?u ; mv:movie ?b .
+      FILTER NOT EXISTS { ?a mv:collection ?col . ?b mv:collection ?col . }
+      FILTER NOT EXISTS { ?a mv:director ?d . ?b mv:director ?d . }
+    }
+  }
+
+  # A est aimé
+  ?rA mv:user ?u ; mv:movie ?a ; mv:rating ?vA .
+  FILTER(xsd:decimal(?vA) - ?mean >= 0.5)
+
+  # B aimé ou non
+  ?rB mv:user ?u ; mv:movie ?b ; mv:rating ?vB .
+  BIND(IF(xsd:decimal(?vB) - ?mean >= 0.5, 1.0, 0.0) AS ?likedB)
+}
+```
+
+Le schéma exact n'était pas fourni. J'ai donc supposé l'espace de noms `mv:`, des notes réifiées (`mv:user`, `mv:movie`, `mv:rating`, toutes issues de MovieLens) et des films TMDB repérés par `mv:tmdbId`. J'ai aussi supposé `mv:hasCast`/`mv:actor`/`mv:castOrder` pour le générique, `mv:director` pour les réalisateurs et `mv:collection` pour la saga ; il faudra ajuster ces noms au graphe réel. Enfin, j'ai considéré qu'un utilisateur note un film au plus une fois, et le taux attendu moyenne la part de films aimés de l'utilisateur sur chaque paire où A est aimé (donc pondérée par le nombre de paires).

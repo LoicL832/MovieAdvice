@@ -1,0 +1,23 @@
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+PREFIX tmdb: <http://example.org/tmdb/>
+PREFIX ml:   <http://example.org/movielens/>
+
+SELECT ?film
+       (SAMPLE(?titre) AS ?title)
+       (COUNT(?note) AS ?nbNotes)
+       (AVG(?note) AS ?noteMoyenne)
+       ((SUM(?note * ?note) - COUNT(?note) * AVG(?note) * AVG(?note))
+          / (COUNT(?note) - 1) AS ?variance)
+WHERE {
+  ?film a tmdb:Movie ;
+        tmdb:title ?titre .
+  ?rating a ml:Rating ;
+          ml:movie ?film ;
+          ml:rating ?valeur .
+  BIND(xsd:decimal(?valeur) AS ?note)
+}
+GROUP BY ?film
+HAVING (COUNT(?note) >= 30 && AVG(?note) >= 3 && AVG(?note) <= 4)
+ORDER BY DESC(?variance)
+LIMIT 10

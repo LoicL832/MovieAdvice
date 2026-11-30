@@ -1,0 +1,62 @@
+```sparql
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX mv:     <http://example.org/movieadvice/vocab#>
+
+SELECT (COUNT(*) AS ?nbPairesAaime)
+       (AVG(?aimeB) AS ?tauxObserve)
+       (AVG(?tauxU) AS ?tauxAttendu)
+       ((AVG(?aimeB) - AVG(?tauxU)) AS ?ecart)
+WHERE {
+  {
+    SELECT ?u ?A ?B ?tauxU (MAX(?lB) AS ?aimeB)
+    WHERE {
+      {
+        SELECT ?u ?moy (AVG(?lk) AS ?tauxU)
+        WHERE {
+          {
+            SELECT ?u (AVG(?n0) AS ?moy)
+            WHERE {
+              ?r0 schema:author ?u .
+              ?r0 schema:reviewRating ?rt0 .
+              ?rt0 schema:ratingValue ?n0 .
+            }
+            GROUP BY ?u
+          }
+          ?r1 schema:author ?u .
+          ?r1 schema:reviewRating ?rt1 .
+          ?rt1 schema:ratingValue ?n1 .
+          BIND (IF(?n1 - ?moy >= 0.5, 1, 0) AS ?lk)
+        }
+        GROUP BY ?u ?moy
+      }
+      ?rA schema:author ?u .
+      ?rA schema:reviewRating ?ratA .
+      ?ratA schema:ratingValue ?nA .
+      FILTER (?nA - ?moy >= 0.5)
+      ?rA schema:itemReviewed ?mlA .
+      ?mlA owl:sameAs ?A .
+      ?A mv:casting ?roleA .
+      ?roleA mv:castOrder ?oA .
+      FILTER (?oA < 3)
+      ?roleA schema:actor ?p .
+      ?roleB schema:actor ?p .
+      ?roleB mv:castOrder ?oB .
+      FILTER (?oB < 3)
+      ?B mv:casting ?roleB .
+      FILTER (?A != ?B)
+      ?mlB owl:sameAs ?B .
+      BIND (IRI(CONCAT("http://example.org/movieadvice/movielens/rating/",
+                       STRAFTER(STR(?u), "/user/"), "-",
+                       STRAFTER(STR(?mlB), "/movie/"))) AS ?ratB)
+      ?ratB schema:ratingValue ?nB .
+      BIND (IF(?nB - ?moy >= 0.5, 1, 0) AS ?lB)
+    }
+    GROUP BY ?u ?A ?B ?tauxU
+  }
+  FILTER NOT EXISTS { ?A schema:isPartOf ?s . ?B schema:isPartOf ?s . }
+  FILTER NOT EXISTS { ?A schema:director ?d . ?B schema:director ?d . }
+}
+```
+
+La moyenne de l'utilisateur et sa part de films aimés sont calculées sur toutes ses notes MovieLens, y compris celles des films sans équivalent TMDB. La requête vérifie que l'utilisateur a noté B en reconstruisant directement l'IRI de la note (`…/rating/{userId}-{movieId}`), ce qui évite une jointure coûteuse. Le `GROUP BY ?u ?A ?B` compte chaque paire une seule fois, même si les films partagent plusieurs acteurs principaux ou si un film TMDB a des doublons MovieLens (B est alors aimé si au moins une de ses notes l'est), et la condition « A aimé » est appliquée avant de former les paires.

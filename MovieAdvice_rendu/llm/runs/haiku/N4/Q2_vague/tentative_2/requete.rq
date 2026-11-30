@@ -1,0 +1,50 @@
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+
+SELECT ?acteur ?nbAvis ?noteAutres ?noteGenerale
+WHERE {
+  {
+    SELECT ?acteur (COUNT(*) AS ?nbAvis) (AVG(?noteAutre) AS ?noteAutres)
+    WHERE {
+      {
+        SELECT DISTINCT ?user ?acteur ?filmAutre ?noteAutre
+        WHERE {
+          {
+            SELECT DISTINCT ?user ?acteur ?filmAime
+            WHERE {
+              ?rAime schema:author ?user ;
+                     schema:itemReviewed ?mlAime ;
+                     schema:reviewRating ?ratingAime .
+              ?ratingAime schema:ratingValue ?noteAime .
+              FILTER (?noteAime >= 4)
+              ?mlAime owl:sameAs ?filmAime .
+              ?filmAime schema:actor ?acteur .
+            }
+          }
+          ?rAutre schema:author ?user ;
+                  schema:itemReviewed ?mlAutre ;
+                  schema:reviewRating ?ratingAutre .
+          ?ratingAutre schema:ratingValue ?noteAutre .
+          ?mlAutre owl:sameAs ?filmAutre .
+          ?filmAutre schema:actor ?acteur .
+          FILTER (?filmAutre != ?filmAime)
+        }
+      }
+    }
+    GROUP BY ?acteur
+  }
+  {
+    SELECT ?acteur (AVG(?noteG) AS ?noteGenerale)
+    WHERE {
+      ?filmG schema:actor ?acteur .
+      ?mlG owl:sameAs ?filmG .
+      ?rG schema:itemReviewed ?mlG ;
+          schema:reviewRating ?ratingG .
+      ?ratingG schema:ratingValue ?noteG .
+    }
+    GROUP BY ?acteur
+  }
+  FILTER (?nbAvis >= 20)
+}
+ORDER BY DESC(?nbAvis)
+LIMIT 50

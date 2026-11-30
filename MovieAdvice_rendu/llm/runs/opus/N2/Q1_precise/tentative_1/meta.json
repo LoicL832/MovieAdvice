@@ -1,0 +1,50 @@
+{
+ "question": "Q1",
+ "forme": "precise",
+ "niveau": "N2",
+ "modele": "claude-opus-5-5",
+ "effort": "high",
+ "tentative": 1,
+ "date": "2026-11-29 13:59:17",
+ "llm_duree_s": 35.2,
+ "llm_erreur": null,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 7932,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 4047,
+  "output_tokens_details": {
+   "thinking_tokens": 2300
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 7932,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 4047,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 7932,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 7932
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "corese_statut": "temps_depasse",
+ "corese_duree_s": 360.20497703552246,
+ "corese_lignes": 0,
+ "corese_diagnostic": "la requête a dépassé la limite de 5 minutes sans se terminer (elle est probablement trop coûteuse : jointure mal ordonnée ou trop large).",
+ "dossier": "llm/runs/opus/N2/Q1_precise/tentative_1"
+}

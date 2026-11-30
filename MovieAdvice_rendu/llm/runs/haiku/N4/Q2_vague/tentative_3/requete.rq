@@ -1,0 +1,40 @@
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+
+SELECT ?acteur ?nom ?nbAvis ?noteAutres ?noteGenerale
+WHERE {
+  {
+    SELECT ?acteur
+           (SUM(?cnt) AS ?nbAvis)
+           (SUM(?somme) AS ?sommeAutres)
+           (SUM(?nAll) AS ?nTous)
+           (SUM(?sAll) AS ?sTous)
+    WHERE {
+      {
+        SELECT ?user ?acteur
+               (COUNT(*) AS ?nAll)
+               (SUM(?n) AS ?sAll)
+               (SUM(IF(?n >= 4, 1, 0)) AS ?nLik)
+               (SUM(IF(?n >= 4, ?n, 0)) AS ?sLik)
+        WHERE {
+          ?filmAll schema:actor ?acteur .
+          ?mlAll owl:sameAs ?filmAll .
+          ?r schema:itemReviewed ?mlAll ;
+             schema:author ?user ;
+             schema:reviewRating ?rt .
+          ?rt schema:ratingValue ?n .
+        }
+        GROUP BY ?user ?acteur
+      }
+      BIND (IF(?nLik >= 1, ?nAll - ?nLik, 0) + IF(?nLik >= 2, ?nLik, 0) AS ?cnt)
+      BIND (IF(?nLik >= 1, ?sAll - ?sLik, 0) + IF(?nLik >= 2, ?sLik, 0) AS ?somme)
+    }
+    GROUP BY ?acteur
+  }
+  FILTER (?nbAvis >= 20)
+  OPTIONAL { ?acteur schema:name ?nom . }
+  BIND (?sommeAutres / ?nbAvis AS ?noteAutres)
+  BIND (?sTous / ?nTous AS ?noteGenerale)
+}
+ORDER BY DESC(?nbAvis)
+LIMIT 50

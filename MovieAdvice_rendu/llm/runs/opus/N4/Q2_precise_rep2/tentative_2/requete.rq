@@ -1,0 +1,75 @@
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX mv:     <http://example.org/movieadvice/vocab#>
+
+SELECT (COUNT(*) AS ?nbPairesAaime)
+       (AVG(?aimeB) AS ?tauxObserve)
+       (AVG(?tauxU) AS ?tauxAttendu)
+       ((AVG(?aimeB) - AVG(?tauxU)) AS ?ecart)
+WHERE {
+  {
+    # Une ligne par paire (utilisateur, A, B), avec l'indicateur "B aimé"
+    SELECT ?u ?fA ?fB ?tauxU (IF(AVG(?nB) - ?moy >= 0.5, 1.0, 0.0) AS ?aimeB)
+    WHERE {
+      {
+        SELECT DISTINCT ?u ?moy ?tauxU ?fA ?fB ?fMLB ?nB
+        WHERE {
+          # 1) Films TMDB A aimés par chaque utilisateur, avec sa moyenne et sa part de films aimés
+          {
+            SELECT ?u ?moy ?tauxU ?fA
+            WHERE {
+              {
+                SELECT ?u ?moy (AVG(IF(?n1 - ?moy >= 0.5, 1.0, 0.0)) AS ?tauxU)
+                WHERE {
+                  {
+                    SELECT ?u (AVG(?n0) AS ?moy)
+                    WHERE {
+                      ?r0 schema:author ?u .
+                      ?r0 schema:reviewRating ?rt0 .
+                      ?rt0 schema:ratingValue ?n0 .
+                    }
+                    GROUP BY ?u
+                  }
+                  ?r1 schema:author ?u .
+                  ?r1 schema:reviewRating ?rt1 .
+                  ?rt1 schema:ratingValue ?n1 .
+                }
+                GROUP BY ?u ?moy
+              }
+              ?r schema:author ?u .
+              ?r schema:itemReviewed ?fMLA .
+              ?r schema:reviewRating ?rt .
+              ?rt schema:ratingValue ?nA .
+              ?fMLA owl:sameAs ?fA .
+            }
+            GROUP BY ?u ?moy ?tauxU ?fA
+            HAVING (AVG(?nA) - ?moy >= 0.5)
+          }
+          BIND (STRAFTER(STR(?u), "/movielens/user/") AS ?uid)
+
+          # 2) Films B partageant un acteur principal avec A (parcours de proche en proche)
+          ?fA mv:casting ?roleA .
+          ?roleA mv:castOrder ?oA .
+          FILTER (?oA < 3)
+          ?roleA schema:actor ?p .
+          ?roleB schema:actor ?p .
+          ?roleB mv:castOrder ?oB .
+          FILTER (?oB < 3)
+          ?fB mv:casting ?roleB .
+          FILTER (?fA != ?fB)
+
+          # 3) B noté par le même utilisateur : accès direct à la note via son IRI
+          ?fMLB owl:sameAs ?fB .
+          BIND (IRI(CONCAT("http://example.org/movieadvice/movielens/rating/",
+                           ?uid, "-",
+                           STRAFTER(STR(?fMLB), "/movielens/movie/"))) AS ?rtB)
+          ?rtB schema:ratingValue ?nB .
+        }
+      }
+      # 4) Exclusion : même saga ou réalisateur commun
+      FILTER NOT EXISTS { ?fA schema:isPartOf ?saga . ?fB schema:isPartOf ?saga . }
+      FILTER NOT EXISTS { ?fA schema:director ?d . ?fB schema:director ?d . }
+    }
+    GROUP BY ?u ?fA ?fB ?tauxU ?moy
+  }
+}

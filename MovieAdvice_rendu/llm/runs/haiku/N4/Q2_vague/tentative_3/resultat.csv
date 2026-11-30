@@ -1,0 +1,52 @@
+acteur,nom,nbAvis,noteAutres,noteGenerale
+http://example.org/movieadvice/tmdb/person/31,Tom Hanks,1942,3.814624098867147,3.7678491243825776
+http://example.org/movieadvice/tmdb/person/3,Harrison Ford,1860,3.961021505376344,3.9101043643263758
+http://example.org/movieadvice/tmdb/person/2231,Samuel L. Jackson,1641,3.5801340645947595,3.6057889344262297
+http://example.org/movieadvice/tmdb/person/62,Bruce Willis,1629,3.632903621853898,3.6335897435897437
+http://example.org/movieadvice/tmdb/person/287,Brad Pitt,1494,3.8149263721552877,3.7789267747344883
+http://example.org/movieadvice/tmdb/person/192,Morgan Freeman,1334,3.7503748125937033,3.790983606557377
+http://example.org/movieadvice/tmdb/person/380,Robert De Niro,1324,3.76095166163142,3.7220101781170483
+http://example.org/movieadvice/tmdb/person/1892,Matt Damon,1205,3.8215767634854774,3.759119064005506
+http://example.org/movieadvice/tmdb/person/500,Tom Cruise,1204,3.5622923588039868,3.5077720207253886
+http://example.org/movieadvice/tmdb/person/85,Johnny Depp,1015,3.60935960591133,3.528527370855821
+http://example.org/movieadvice/tmdb/person/1532,Bill Murray,994,3.596076458752515,3.527906976744186
+http://example.org/movieadvice/tmdb/person/2157,Robin Williams,980,3.5362244897959183,3.4915644171779143
+http://example.org/movieadvice/tmdb/person/64,Gary Oldman,929,3.763724434876211,3.7508650519031144
+http://example.org/movieadvice/tmdb/person/4566,Alan Rickman,918,3.7821350762527235,3.709068010075567
+http://example.org/movieadvice/tmdb/person/206,Jim Carrey,911,3.3397365532382,3.2236467236467234
+http://example.org/movieadvice/tmdb/person/6384,Keanu Reeves,868,3.498847926267281,3.5630217028380633
+http://example.org/movieadvice/tmdb/person/10205,Sigourney Weaver,842,3.697149643705463,3.6269126912691267
+http://example.org/movieadvice/tmdb/person/1100,Arnold Schwarzenegger,832,3.5138221153846154,3.42169728783902
+http://example.org/movieadvice/tmdb/person/1327,Ian McKellen,832,4.004206730769231,3.821818181818182
+http://example.org/movieadvice/tmdb/person/6193,Leonardo DiCaprio,831,3.898916967509025,3.7595986038394416
+http://example.org/movieadvice/tmdb/person/884,Steve Buscemi,827,3.694074969770254,3.6925892040256176
+http://example.org/movieadvice/tmdb/person/738,Sean Connery,824,3.608616504854369,3.581526861451461
+http://example.org/movieadvice/tmdb/person/2461,Mel Gibson,816,3.5079656862745097,3.4675810473815463
+http://example.org/movieadvice/tmdb/person/3895,Michael Caine,814,3.7714987714987713,3.738613861386139
+http://example.org/movieadvice/tmdb/person/15152,James Earl Jones,811,3.9648581997533907,3.929115128449096
+http://example.org/movieadvice/tmdb/person/514,Jack Nicholson,798,3.8020050125313283,3.7140896614821592
+http://example.org/movieadvice/tmdb/person/228,Ed Harris,793,3.6771752837326606,3.646041856232939
+http://example.org/movieadvice/tmdb/person/1037,Harvey Keitel,786,3.823155216284987,3.78415559772296
+http://example.org/movieadvice/tmdb/person/1158,Al Pacino,786,3.8944020356234095,3.8083923154701718
+http://example.org/movieadvice/tmdb/person/3087,Robert Duvall,785,3.845859872611465,3.7936746987951806
+http://example.org/movieadvice/tmdb/person/1979,Kevin Spacey,767,3.8220338983050848,3.7849264705882355
+http://example.org/movieadvice/tmdb/person/193,Gene Hackman,745,3.475167785234899,3.455678670360111
+http://example.org/movieadvice/tmdb/person/6,Anthony Daniels,721,4.1047156726768375,3.9271523178807946
+http://example.org/movieadvice/tmdb/person/65,Ian Holm,718,3.8210306406685235,3.8262886597938146
+http://example.org/movieadvice/tmdb/person/3896,Liam Neeson,708,3.602401129943503,3.5921814671814674
+http://example.org/movieadvice/tmdb/person/7908,Frank Oz,698,3.901862464183381,3.8107221006564553
+http://example.org/movieadvice/tmdb/person/5469,Ralph Fiennes,682,3.8321114369501466,3.771617497456765
+http://example.org/movieadvice/tmdb/person/109,Elijah Wood,677,4.022895125553914,3.8814317673378076
+http://example.org/movieadvice/tmdb/person/10182,Ving Rhames,671,3.444858420268256,3.5780632411067192
+http://example.org/movieadvice/tmdb/person/6941,Cameron Diaz,664,3.4887048192771086,3.4611923509561304
+http://example.org/movieadvice/tmdb/person/3894,Christian Bale,659,3.9051593323216998,3.7879464285714284
+http://example.org/movieadvice/tmdb/person/2176,Tommy Lee Jones,657,3.393455098934551,3.383009708737864
+http://example.org/movieadvice/tmdb/person/4,Carrie Fisher,654,4.238532110091743,4.073286052009457
+http://example.org/movieadvice/tmdb/person/2975,Laurence Fishburne,649,3.6117103235747305,3.6722103004291844
+http://example.org/movieadvice/tmdb/person/2053,Bill Paxton,647,3.598145285935085,3.574626865671642
+http://example.org/movieadvice/tmdb/person/1283,Helena Bonham Carter,640,3.675,3.712860310421286
+http://example.org/movieadvice/tmdb/person/5293,Willem Dafoe,638,3.707680250783699,3.6608093716719914
+http://example.org/movieadvice/tmdb/person/532,Joe Pantoliano,636,3.775943396226415,3.821953781512605
+http://example.org/movieadvice/tmdb/person/1062,Christopher Lloyd,628,3.59156050955414,3.539430449069003
+http://example.org/movieadvice/tmdb/person/1461,George Clooney,628,3.5406050955414012,3.469150174621653
+

@@ -1,0 +1,40 @@
+PREFIX ex:  <http://example.org/movies/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?nbCas ?nbAimes ?tauxConditionnel ?tauxDeBase
+       (?tauxConditionnel - ?tauxDeBase AS ?ecart)
+WHERE {
+  # 1) Autres films d'un acteur, notés par un utilisateur qui a aimé un film de cet acteur
+  {
+    SELECT (COUNT(*) AS ?nbCas)
+           (SUM(?aime) AS ?nbAimes)
+           (xsd:decimal(SUM(?aime)) / COUNT(*) AS ?tauxConditionnel)
+    WHERE {
+      SELECT DISTINCT ?user ?acteur ?autreFilm ?aime
+      WHERE {
+        ?r1 ex:user  ?user ;
+            ex:movie ?filmAime ;
+            ex:score ?s1 .
+        FILTER (?s1 >= 4)
+        ?filmAime ex:actor ?acteur .
+
+        ?autreFilm ex:actor ?acteur .
+        FILTER (?autreFilm != ?filmAime)
+
+        ?r2 ex:user  ?user ;
+            ex:movie ?autreFilm ;
+            ex:score ?s2 .
+        BIND (IF(?s2 >= 4, 1, 0) AS ?aime)
+      }
+    }
+  }
+  # 2) Taux de référence : proportion de toutes les notes qui sont positives
+  {
+    SELECT (xsd:decimal(SUM(IF(?s >= 4, 1, 0))) / COUNT(*) AS ?tauxDeBase)
+    WHERE {
+      ?r ex:user ?u ;
+         ex:movie ?m ;
+         ex:score ?s .
+    }
+  }
+}

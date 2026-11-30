@@ -1,0 +1,43 @@
+```sparql
+PREFIX schema: <http://schema.org/>
+PREFIX dbo:    <http://dbpedia.org/ontology/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?profil
+       (COUNT(?utilisateur) AS ?nbUtilisateurs)
+       (AVG(?nbFilms)       AS ?nbFilmsMoyenParUtilisateur)
+       (AVG(?budgetMoyen)   AS ?budgetMoyenDesFilmsNotes)
+       (AVG(?partGros)      AS ?partMoyenneGrosBudgets)
+       (AVG(?partPetit)     AS ?partMoyennePetitsBudgets)
+       (AVG(?noteMoyenne)   AS ?noteMoyenneDonnee)
+WHERE {
+  {
+    SELECT ?utilisateur
+           (COUNT(?budget) AS ?nbFilms)
+           (AVG(?budget)   AS ?budgetMoyen)
+           (AVG(?gros)     AS ?partGros)
+           (AVG(?petit)    AS ?partPetit)
+           (AVG(?note)     AS ?noteMoyenne)
+    WHERE {
+      ?review schema:author ?utilisateur .
+      ?review schema:itemReviewed ?filmML .
+      ?filmML owl:sameAs ?filmTMDB .
+      ?filmTMDB dbo:budget ?budget .
+      ?review schema:reviewRating ?rating .
+      ?rating schema:ratingValue ?note .
+      BIND (IF(?budget >= 100000000, 1.0, 0.0) AS ?gros)
+      BIND (IF(?budget <  10000000, 1.0, 0.0) AS ?petit)
+    }
+    GROUP BY ?utilisateur
+  }
+  FILTER (?nbFilms >= 10)
+  BIND (IF(?partGros >= 0.4, "1. amateur de gros budgets (>= 100 M$)",
+        IF(?partPetit >= 0.4, "2. amateur de petits budgets (< 10 M$)",
+                              "3. profil mixte")) AS ?profil)
+}
+GROUP BY ?profil
+ORDER BY ?profil
+```
+
+J'ai interprété la question ainsi : on regroupe les utilisateurs selon la composition budgétaire des films qu'ils notent, en ne comptant que les films dont le budget TMDB est connu. Un « gros budget » vaut au moins 100 M$ et un « petit budget » moins de 10 M$. Un utilisateur est classé dans un profil si au moins 40 % de ses notes portent sur cette catégorie (les gros budgets sont testés en premier), sinon il est « mixte », et seuls les utilisateurs ayant noté au moins 10 films à budget connu sont retenus. Pour chaque profil, la requête donne l'effectif, le budget moyen des films notés et la note moyenne attribuée, ce qui permet de juger si les profils se distinguent réellement.

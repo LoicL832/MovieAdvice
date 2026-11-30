@@ -1,0 +1,42 @@
+```sparql
+PREFIX schema: <http://schema.org/>
+PREFIX dbo:    <http://dbpedia.org/ontology/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?profil
+       (COUNT(?user)              AS ?nbUtilisateurs)
+       (AVG(?budgetMoyen)         AS ?budgetMoyenDuProfil)
+       (AVG(?partBlockbusters)    AS ?partMoyenneBlockbusters)
+       (AVG(?noteMoyenne)         AS ?noteMoyenneDuProfil)
+       (AVG(?nbNotes)             AS ?nbNotesMoyenParUtilisateur)
+WHERE {
+  {
+    SELECT ?user
+           (AVG(?budget) AS ?budgetMoyen)
+           (SUM(IF(?budget >= 100000000, 1, 0)) / COUNT(?review) AS ?partBlockbusters)
+           (AVG(?note)   AS ?noteMoyenne)
+           (COUNT(?review) AS ?nbNotes)
+    WHERE {
+      ?review schema:author       ?user ;
+              schema:itemReviewed ?filmML ;
+              schema:reviewRating ?rating .
+      ?rating schema:ratingValue  ?note .
+      ?filmML owl:sameAs ?filmTMDB .
+      ?filmTMDB dbo:budget ?budget .
+      FILTER(?budget > 0)
+    }
+    GROUP BY ?user
+    HAVING (COUNT(?review) >= 20)
+  }
+  BIND(
+    IF(?budgetMoyen < 30000000, "1. petits budgets (< 30 M$)",
+      IF(?budgetMoyen < 60000000, "2. budgets moyens (30-60 M$)",
+                                  "3. gros budgets (>= 60 M$)"))
+    AS ?profil)
+}
+GROUP BY ?profil
+ORDER BY ?profil
+```
+
+Pour chaque utilisateur, j'ai calculé le budget moyen des films qu'il a notés. Ce calcul ne retient que les films dont le budget TMDB est connu, et seulement les utilisateurs ayant au moins 20 notes de ce type, pour que la moyenne soit fiable. J'ai ensuite classé les utilisateurs en trois profils selon des seuils arbitraires (< 30 M$, 30–60 M$, ≥ 60 M$), qu'il faudra peut-être ajuster une fois la distribution observée. Pour chaque profil, la requête donne aussi la part moyenne de blockbusters (budget ≥ 100 M$), la note moyenne et le nombre moyen de notes par utilisateur, ce qui permet de voir si les profils se distinguent vraiment.

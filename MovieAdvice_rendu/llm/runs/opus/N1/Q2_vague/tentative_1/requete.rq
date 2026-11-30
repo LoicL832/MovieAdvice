@@ -1,0 +1,42 @@
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?groupeFilmA
+       (COUNT(*)                          AS ?nbPaires)
+       (COUNT(DISTINCT ?user)             AS ?nbUtilisateurs)
+       (AVG(?noteB)                       AS ?noteMoyenneAutresFilms)
+       (AVG(?noteB - ?moyUser)            AS ?ecartMoyenALaMoyenneUtilisateur)
+       (AVG(IF(?noteB >= 4, 1.0, 0.0))    AS ?partAutresFilmsAimes)
+WHERE {
+  # Note moyenne de chaque utilisateur, pour corriger son biais personnel
+  {
+    SELECT ?user (AVG(?n) AS ?moyUser)
+    WHERE {
+      ?r schema:author ?user ;
+         schema:reviewRating/schema:ratingValue ?n .
+    }
+    GROUP BY ?user
+  }
+
+  # Film A noté par l'utilisateur, et un acteur de ce film
+  ?reviewA schema:author ?user ;
+           schema:itemReviewed ?filmML_A ;
+           schema:reviewRating/schema:ratingValue ?noteA .
+  ?filmML_A owl:sameAs ?filmTMDB_A .
+  ?filmTMDB_A schema:actor ?acteur .
+
+  # Autre film B du même acteur, noté aussi par le même utilisateur
+  ?filmTMDB_B schema:actor ?acteur .
+  FILTER (?filmTMDB_A != ?filmTMDB_B)
+  ?filmML_B owl:sameAs ?filmTMDB_B .
+  ?reviewB schema:author ?user ;
+           schema:itemReviewed ?filmML_B ;
+           schema:reviewRating/schema:ratingValue ?noteB .
+
+  BIND (IF(?noteA >= 4, "1 - film A aimé (note >= 4)",
+        IF(?noteA >= 3, "2 - film A moyen (note 3 à 3.5)",
+                        "3 - film A pas aimé (note <= 2.5)")) AS ?groupeFilmA)
+}
+GROUP BY ?groupeFilmA
+ORDER BY ?groupeFilmA

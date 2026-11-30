@@ -1,0 +1,3 @@
+# Question
+
+Parmi les films TMDB qui ont au moins 30 notes MovieLens et dont la note moyenne est comprise entre 3 et 4 (bornes incluses), quels sont les 10 films dont les notes sont les plus dispersées, c'est-à-dire qui ont l'écart-type des notes le plus élevé ? Donne pour chacun le titre, le nombre de notes, la note moyenne et l'écart-type (ou la variance).

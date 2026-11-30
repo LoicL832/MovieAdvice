@@ -1,0 +1,48 @@
+PREFIX schema: <http://schema.org/>
+PREFIX dbo:    <http://dbpedia.org/ontology/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?titre ?nbNotes ?noteMoyenne ?variance
+       (SAMPLE(?annee) AS ?anneeSortie)
+       (SAMPLE(?dureeTxt) AS ?duree)
+       (SAMPLE(?codeLangue) AS ?langue)
+       (SAMPLE(?budget) AS ?budgetUSD)
+       (GROUP_CONCAT(DISTINCT ?genre; separator=", ") AS ?genres)
+       (GROUP_CONCAT(DISTINCT ?realisateur; separator=", ") AS ?realisateurs)
+       (GROUP_CONCAT(DISTINCT ?saga; separator=", ") AS ?sagas)
+WHERE {
+  {
+    SELECT ?filmML ?nbNotes ?noteMoyenne ?variance
+    WHERE {
+      {
+        SELECT ?filmML
+               (COUNT(?note) AS ?nbNotes)
+               (AVG(?note) AS ?noteMoyenne)
+               ((AVG(?note * ?note) - AVG(?note) * AVG(?note)) AS ?variance)
+        WHERE {
+          ?review schema:itemReviewed ?filmML .
+          ?review schema:reviewRating ?rating .
+          ?rating schema:ratingValue ?note .
+        }
+        GROUP BY ?filmML
+      }
+      FILTER (?nbNotes >= 30)
+    }
+    ORDER BY DESC(?variance)
+    LIMIT 20
+  }
+  ?filmML schema:name ?titre .
+  OPTIONAL { ?filmML schema:genre ?g . ?g schema:name ?genre . }
+  OPTIONAL {
+    ?filmML owl:sameAs ?filmTMDB .
+    OPTIONAL { ?filmTMDB schema:datePublished ?date . BIND (YEAR(?date) AS ?annee) }
+    OPTIONAL { ?filmTMDB schema:duration ?d . BIND (STR(?d) AS ?dureeTxt) }
+    OPTIONAL { ?filmTMDB schema:inLanguage ?l . BIND (STRAFTER(STR(?l), "iso639-1/") AS ?codeLangue) }
+    OPTIONAL { ?filmTMDB dbo:budget ?budget . }
+    OPTIONAL { ?filmTMDB schema:director ?p . ?p schema:name ?realisateur . }
+    OPTIONAL { ?filmTMDB schema:isPartOf ?s . ?s schema:name ?saga . }
+  }
+}
+GROUP BY ?filmML ?titre ?nbNotes ?noteMoyenne ?variance
+ORDER BY DESC(?variance)

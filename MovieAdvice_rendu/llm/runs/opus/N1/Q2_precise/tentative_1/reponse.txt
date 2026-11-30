@@ -1,0 +1,74 @@
+```sparql
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX mv:     <http://example.org/movieadvice/vocab#>
+
+SELECT (COUNT(*) AS ?nbPairesAAime)
+       (AVG(?likedB) AS ?tauxObserve)
+       (AVG(?pLike) AS ?tauxAttendu)
+       (AVG(?likedB) - AVG(?pLike) AS ?ecart)
+WHERE {
+  # Statut "aimé" de A pour l'utilisateur (film TMDB, note centrée moyenne si doublons MovieLens)
+  {
+    SELECT ?u (?f AS ?fA) (IF(AVG(?note) - ?avg >= 0.5, 1, 0) AS ?likedA)
+    WHERE {
+      ?rev schema:author ?u ;
+           schema:itemReviewed ?ml ;
+           schema:reviewRating/schema:ratingValue ?note .
+      ?ml owl:sameAs ?f .
+      {
+        SELECT ?u (AVG(?n0) AS ?avg)
+        WHERE { ?r0 schema:author ?u ; schema:reviewRating/schema:ratingValue ?n0 . }
+        GROUP BY ?u
+      }
+    }
+    GROUP BY ?u ?f ?avg
+  }
+  FILTER(?likedA = 1)
+
+  # Paires (A, B) distinctes partageant un acteur principal, hors même saga / réalisateur commun
+  {
+    SELECT DISTINCT ?fA ?fB
+    WHERE {
+      ?fA mv:casting ?cA . ?cA schema:actor ?act ; mv:castOrder ?oA . FILTER(?oA < 3)
+      ?fB mv:casting ?cB . ?cB schema:actor ?act ; mv:castOrder ?oB . FILTER(?oB < 3)
+      FILTER(?fA != ?fB)
+      FILTER NOT EXISTS { ?fA schema:isPartOf ?s . ?fB schema:isPartOf ?s . }
+      FILTER NOT EXISTS { ?fA schema:director ?d . ?fB schema:director ?d . }
+    }
+  }
+
+  # Statut "aimé" de B pour le même utilisateur
+  {
+    SELECT ?u (?f2 AS ?fB) (IF(AVG(?note2) - ?avg2 >= 0.5, 1, 0) AS ?likedB)
+    WHERE {
+      ?rev2 schema:author ?u ;
+            schema:itemReviewed ?ml2 ;
+            schema:reviewRating/schema:ratingValue ?note2 .
+      ?ml2 owl:sameAs ?f2 .
+      {
+        SELECT ?u (AVG(?n1) AS ?avg2)
+        WHERE { ?r1 schema:author ?u ; schema:reviewRating/schema:ratingValue ?n1 . }
+        GROUP BY ?u
+      }
+    }
+    GROUP BY ?u ?f2 ?avg2
+  }
+
+  # Part des notes aimées de l'utilisateur (sur toutes ses notes)
+  {
+    SELECT ?u (SUM(IF(?n3 - ?avg3 >= 0.5, 1, 0)) / COUNT(?r3) AS ?pLike)
+    WHERE {
+      ?r3 schema:author ?u ; schema:reviewRating/schema:ratingValue ?n3 .
+      {
+        SELECT ?u (AVG(?n4) AS ?avg3)
+        WHERE { ?r4 schema:author ?u ; schema:reviewRating/schema:ratingValue ?n4 . }
+        GROUP BY ?u
+      }
+    }
+    GROUP BY ?u ?avg3
+  }
+}
+```
+
+La moyenne de l'utilisateur et la part de ses films aimés sont calculées sur toutes ses notes MovieLens, y compris celles des films sans équivalent TMDB. Les paires sont formées sur des films TMDB distincts. Si un utilisateur a noté deux doublons MovieLens d'un même film TMDB, j'utilise la moyenne de leurs notes centrées pour décider si ce film est aimé. Un acteur compte comme principal dès qu'au moins un de ses rôles a un `mv:castOrder` < 3, et une paire n'est exclue que si les deux films ont une saga ou un réalisateur réellement renseignés en commun.

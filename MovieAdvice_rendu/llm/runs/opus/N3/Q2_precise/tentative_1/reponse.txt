@@ -1,0 +1,80 @@
+```sparql
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX mv:     <http://example.org/movieadvice/vocab#>
+
+SELECT (COUNT(*) AS ?nbPairesAAime)
+       (AVG(?bAime) AS ?tauxObserve)
+       (AVG(?partAimes) AS ?tauxAttendu)
+       ((AVG(?bAime) - AVG(?partAimes)) AS ?ecart)
+WHERE {
+  {
+    SELECT ?u ?filmA ?filmB ?moy ?partAimes (AVG(?nB) AS ?noteB)
+    WHERE {
+      # Par utilisateur : moyenne de toutes ses notes et part de ses notes "aimées"
+      {
+        SELECT ?u ?moy (AVG(IF(?n - ?moy >= 0.5, 1.0, 0.0)) AS ?partAimes)
+        WHERE {
+          {
+            SELECT ?u (AVG(?n0) AS ?moy)
+            WHERE {
+              ?r0 schema:author ?u .
+              ?r0 schema:reviewRating ?rt0 .
+              ?rt0 schema:ratingValue ?n0 .
+            }
+            GROUP BY ?u
+          }
+          ?r schema:author ?u .
+          ?r schema:reviewRating ?rt .
+          ?rt schema:ratingValue ?n .
+        }
+        GROUP BY ?u ?moy
+      }
+      # Films TMDB A aimés par l'utilisateur
+      {
+        SELECT ?u ?filmA
+        WHERE {
+          {
+            SELECT ?u (AVG(?n1) AS ?moyA)
+            WHERE {
+              ?r1 schema:author ?u .
+              ?r1 schema:reviewRating ?rt1 .
+              ?rt1 schema:ratingValue ?n1 .
+            }
+            GROUP BY ?u
+          }
+          ?rA schema:author ?u .
+          ?rA schema:itemReviewed ?mlA .
+          ?mlA owl:sameAs ?filmA .
+          ?rA schema:reviewRating ?rtA .
+          ?rtA schema:ratingValue ?nA .
+        }
+        GROUP BY ?u ?moyA ?filmA
+        HAVING (AVG(?nA) - ?moyA >= 0.5)
+      }
+      # Film B partageant un acteur principal avec A
+      ?filmA mv:casting ?roleA .
+      ?roleA mv:castOrder ?oA .
+      FILTER (?oA < 3)
+      ?roleA schema:actor ?p .
+      ?roleB schema:actor ?p .
+      ?roleB mv:castOrder ?oB .
+      FILTER (?oB < 3)
+      ?filmB mv:casting ?roleB .
+      FILTER (?filmA != ?filmB)
+      # B noté par le même utilisateur (accès direct à l'IRI de la note)
+      ?mlB owl:sameAs ?filmB .
+      BIND (IRI(CONCAT("http://example.org/movieadvice/movielens/rating/",
+                       STRAFTER(STR(?u), "/movielens/user/"), "-",
+                       STRAFTER(STR(?mlB), "/movielens/movie/"))) AS ?rtB)
+      ?rtB schema:ratingValue ?nB .
+    }
+    GROUP BY ?u ?filmA ?filmB ?moy ?partAimes
+  }
+  FILTER NOT EXISTS { ?filmA schema:isPartOf ?saga . ?filmB schema:isPartOf ?saga . }
+  FILTER NOT EXISTS { ?filmA schema:director ?d . ?filmB schema:director ?d . }
+  BIND (IF(?noteB - ?moy >= 0.5, 1.0, 0.0) AS ?bAime)
+}
+```
+
+La moyenne et la part de films aimés de chaque utilisateur sont calculées sur toutes ses notes MovieLens, y compris celles des films sans équivalent TMDB. Si l'utilisateur a noté deux films MovieLens qui pointent vers le même film TMDB, j'utilise la moyenne de ces notes pour décider si le film est aimé. Pour des raisons de performance, la note de B est retrouvée directement grâce au motif documenté de l'IRI `…/movielens/rating/{userId}-{movieId}`, et le regroupement par (utilisateur, A, B) garantit qu'une paire n'est comptée qu'une fois, quel que soit le nombre d'acteurs principaux partagés.

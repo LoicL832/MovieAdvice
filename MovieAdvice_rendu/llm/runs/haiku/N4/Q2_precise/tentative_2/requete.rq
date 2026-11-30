@@ -1,0 +1,75 @@
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX mv:     <http://example.org/movieadvice/vocab#>
+
+SELECT (COUNT(*) AS ?nbPaires)
+       (AVG(?aimeB) AS ?tauxObserve)
+       (AVG(?pu) AS ?tauxAttendu)
+       (AVG(?aimeB) - AVG(?pu) AS ?ecart)
+WHERE {
+  {
+    SELECT DISTINCT ?u ?A ?B ?pu ?aimeB
+    WHERE {
+      # moyenne des notes de l'utilisateur u
+      {
+        SELECT ?u (AVG(?n0) AS ?m)
+        WHERE {
+          ?r0 schema:author ?u ; schema:reviewRating ?t0 .
+          ?t0 schema:ratingValue ?n0 .
+        }
+        GROUP BY ?u
+      }
+
+      # pu : part des films aimés par u, sur toutes ses notes
+      {
+        SELECT ?u (AVG(IF(?n1 - ?m1 >= 0.5, 1.0, 0.0)) AS ?pu)
+        WHERE {
+          {
+            SELECT ?u (AVG(?n2) AS ?m1)
+            WHERE {
+              ?r2 schema:author ?u ; schema:reviewRating ?t2 .
+              ?t2 schema:ratingValue ?n2 .
+            }
+            GROUP BY ?u
+          }
+          ?r1 schema:author ?u ; schema:reviewRating ?t1 .
+          ?t1 schema:ratingValue ?n1 .
+        }
+        GROUP BY ?u
+      }
+
+      # A : film TMDB noté par u et aimé (note centrée >= 0.5)
+      ?rA schema:author ?u ; schema:itemReviewed ?mlA ; schema:reviewRating ?tA .
+      ?tA schema:ratingValue ?nA .
+      FILTER (?nA - ?m >= 0.5)
+      ?mlA owl:sameAs ?A .
+
+      # acteur principal p de A (castOrder < 3)
+      ?A mv:casting ?roleA .
+      ?roleA mv:castOrder ?oA .
+      FILTER (?oA < 3)
+      ?roleA schema:actor ?p .
+
+      # B : autre film TMDB noté par u, avec p comme acteur principal
+      ?roleB schema:actor ?p .
+      ?roleB mv:castOrder ?oB .
+      FILTER (?oB < 3)
+      ?B mv:casting ?roleB .
+      FILTER (?B != ?A)
+      ?mlB owl:sameAs ?B .
+      ?rB schema:itemReviewed ?mlB ; schema:author ?u .
+
+      # exclusions : même saga, ou réalisateur commun
+      FILTER NOT EXISTS { ?A schema:isPartOf ?s . ?B schema:isPartOf ?s }
+      FILTER NOT EXISTS { ?A schema:director ?d . ?B schema:director ?d }
+
+      # B est-il aimé par u ?
+      BIND (IF(EXISTS {
+              ?mlB2 owl:sameAs ?B .
+              ?rB2 schema:itemReviewed ?mlB2 ; schema:author ?u ; schema:reviewRating ?tB2 .
+              ?tB2 schema:ratingValue ?nB2 .
+              FILTER (?nB2 - ?m >= 0.5)
+            }, 1.0, 0.0) AS ?aimeB)
+    }
+  }
+}

@@ -1,0 +1,77 @@
+```sparql
+PREFIX schema: <http://schema.org/>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?film ?titre ?variance ?nbNotes ?typeTrait ?trait ?nbFilmsDivisifsPartageant
+WHERE {
+  # 1) Les 20 films les plus clivants (variance des notes la plus élevée, au moins 30 notes)
+  {
+    SELECT ?film (COUNT(?note) AS ?nbNotes)
+           ((AVG(?note * ?note) - AVG(?note) * AVG(?note)) AS ?variance)
+    WHERE {
+      ?film a schema:Movie .
+      ?review a schema:Review ;
+              schema:itemReviewed ?film ;
+              schema:reviewRating/schema:ratingValue ?n .
+      BIND(xsd:decimal(?n) AS ?note)
+    }
+    GROUP BY ?film
+    HAVING (COUNT(?note) >= 30)
+    ORDER BY DESC(?variance)
+    LIMIT 20
+  }
+
+  OPTIONAL { ?film schema:name ?titre }
+
+  # 2) Caractéristiques de chaque film clivant : genres et réalisateurs
+  {
+    ?film schema:genre ?g .
+    BIND("genre" AS ?typeTrait)
+    BIND(STR(?g) AS ?trait)
+  }
+  UNION
+  {
+    ?film schema:director ?d .
+    ?d schema:name ?nomReal .
+    BIND("réalisateur" AS ?typeTrait)
+    BIND(STR(?nomReal) AS ?trait)
+  }
+
+  # 3) Nombre de films clivants (parmi les 20) qui partagent chaque caractéristique
+  {
+    SELECT ?typeTrait ?trait (COUNT(DISTINCT ?film) AS ?nbFilmsDivisifsPartageant)
+    WHERE {
+      {
+        SELECT ?film
+        WHERE {
+          ?film a schema:Movie .
+          ?review a schema:Review ;
+                  schema:itemReviewed ?film ;
+                  schema:reviewRating/schema:ratingValue ?n .
+          BIND(xsd:decimal(?n) AS ?note)
+        }
+        GROUP BY ?film
+        HAVING (COUNT(?note) >= 30)
+        ORDER BY DESC(AVG(?note * ?note) - AVG(?note) * AVG(?note))
+        LIMIT 20
+      }
+      {
+        ?film schema:genre ?g .
+        BIND("genre" AS ?typeTrait)
+        BIND(STR(?g) AS ?trait)
+      }
+      UNION
+      {
+        ?film schema:director ?d .
+        ?d schema:name ?nomReal .
+        BIND("réalisateur" AS ?typeTrait)
+        BIND(STR(?nomReal) AS ?trait)
+      }
+    }
+    GROUP BY ?typeTrait ?trait
+  }
+}
+ORDER BY DESC(?variance) DESC(?nbFilmsDivisifsPartageant) ?typeTrait ?trait
+```
+
+Comme le schéma n'est pas précisé, j'ai supposé le vocabulaire schema.org (`schema:Review`, `schema:itemReviewed`, `schema:reviewRating/schema:ratingValue`, `schema:genre`, `schema:director`). J'ai interprété « diviser » comme la variance des notes, calculée comme AVG(x²) − AVG(x)², avec un seuil de 30 notes minimum pour exclure les films peu notés, et j'ai retenu les 20 films les plus clivants. Pour « ce qu'ils ont en commun », la colonne `?nbFilmsDivisifsPartageant` indique combien de ces 20 films partagent chaque genre ou réalisateur ; les valeurs élevées révèlent les points communs.

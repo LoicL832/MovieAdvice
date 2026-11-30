@@ -1,0 +1,51 @@
+PREFIX schema: <http://schema.org/>
+PREFIX dbo:    <http://dbpedia.org/ontology/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?profil (COUNT(?user) AS ?nbUtilisateurs) (SUM(?sNote) / SUM(?nbNotes) AS ?noteMoyenne)
+WHERE {
+  {
+    SELECT ?user (COUNT(*) AS ?nbNotes) (SUM(?note) AS ?sNote) (SUM(?pet) AS ?nbPetits) (SUM(?gro) AS ?nbGros)
+    WHERE {
+      ?rev schema:author ?user ;
+           schema:itemReviewed ?filmML ;
+           schema:reviewRating ?rating .
+      ?rating schema:ratingValue ?note .
+      ?filmML owl:sameAs ?f .
+      ?f dbo:budget ?b .
+      BIND(STR(?f) AS ?s)
+      { SELECT ?b1 ?s1 WHERE { ?t1 dbo:budget ?b1 . BIND(STR(?t1) AS ?s1) } ORDER BY ?b1 ?s1 LIMIT 1 OFFSET 2142 }
+      { SELECT ?b2 ?s2 WHERE { ?t2 dbo:budget ?b2 . BIND(STR(?t2) AS ?s2) } ORDER BY ?b2 ?s2 LIMIT 1 OFFSET 4284 }
+      BIND(IF(?b < ?b1 || (?b = ?b1 && ?s < ?s1), 1, 0) AS ?pet)
+      BIND(IF(?b > ?b2 || (?b = ?b2 && ?s >= ?s2), 1, 0) AS ?gro)
+    }
+    GROUP BY ?user
+  }
+  {
+    SELECT (COUNT(*) AS ?totN) (SUM(?pet) AS ?totP) (SUM(?gro) AS ?totG)
+    WHERE {
+      ?rev schema:author ?user ;
+           schema:itemReviewed ?filmML ;
+           schema:reviewRating ?rating .
+      ?rating schema:ratingValue ?note .
+      ?filmML owl:sameAs ?f .
+      ?f dbo:budget ?b .
+      BIND(STR(?f) AS ?s)
+      { SELECT ?b1 ?s1 WHERE { ?t1 dbo:budget ?b1 . BIND(STR(?t1) AS ?s1) } ORDER BY ?b1 ?s1 LIMIT 1 OFFSET 2142 }
+      { SELECT ?b2 ?s2 WHERE { ?t2 dbo:budget ?b2 . BIND(STR(?t2) AS ?s2) } ORDER BY ?b2 ?s2 LIMIT 1 OFFSET 4284 }
+      BIND(IF(?b < ?b1 || (?b = ?b1 && ?s < ?s1), 1, 0) AS ?pet)
+      BIND(IF(?b > ?b2 || (?b = ?b2 && ?s >= ?s2), 1, 0) AS ?gro)
+    }
+  }
+
+  FILTER (?nbNotes >= 20)
+  BIND(xsd:decimal(?nbPetits) / xsd:decimal(?nbNotes) AS ?pPetits)
+  BIND(xsd:decimal(?nbGros) / xsd:decimal(?nbNotes) AS ?pGros)
+  BIND(xsd:decimal(?totP) / xsd:decimal(?totN) AS ?gPetits)
+  BIND(xsd:decimal(?totG) / xsd:decimal(?totN) AS ?gGros)
+  BIND(IF(?pGros - ?gGros >= 0.25, "gros",
+       IF(?pPetits - ?gPetits >= 0.25, "petit", "mixte")) AS ?profil)
+}
+GROUP BY ?profil
+ORDER BY ?profil

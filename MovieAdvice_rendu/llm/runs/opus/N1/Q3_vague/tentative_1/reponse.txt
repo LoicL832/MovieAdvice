@@ -1,0 +1,56 @@
+```sparql
+PREFIX schema: <http://schema.org/>
+PREFIX dbo:    <http://dbpedia.org/ontology/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+PREFIX mv:     <http://example.org/movieadvice/vocab#>
+
+SELECT ?titre ?nbNotes ?moyenne ?variance
+       (SAMPLE(?anneeSortie) AS ?annee)
+       (SAMPLE(?minutes) AS ?dureeMinutes)
+       (SAMPLE(?codeLangue) AS ?langue)
+       (SAMPLE(?budgetVal) AS ?budget)
+       (SAMPLE(?nomSaga) AS ?saga)
+       (GROUP_CONCAT(DISTINCT ?nomGenre; separator=", ") AS ?genres)
+       (GROUP_CONCAT(DISTINCT ?nomRealisateur; separator=", ") AS ?realisateurs)
+WHERE {
+  {
+    SELECT ?filmML
+           (COUNT(?note) AS ?nbNotes)
+           (AVG(?note) AS ?moyenne)
+           ((AVG(?note * ?note) - AVG(?note) * AVG(?note)) AS ?variance)
+    WHERE {
+      ?review schema:itemReviewed ?filmML ;
+              schema:reviewRating ?rating .
+      ?rating schema:ratingValue ?note .
+    }
+    GROUP BY ?filmML
+    HAVING (COUNT(?note) >= 30)
+    ORDER BY DESC(?variance)
+    LIMIT 25
+  }
+  ?filmML schema:name ?titre .
+  OPTIONAL {
+    ?filmML schema:genre ?genre .
+    ?genre schema:name ?nomGenre .
+  }
+  OPTIONAL {
+    ?filmML owl:sameAs ?filmTMDB .
+    OPTIONAL { ?filmTMDB schema:datePublished ?date .
+               BIND(YEAR(?date) AS ?anneeSortie) }
+    OPTIONAL { ?filmTMDB schema:duration ?duree .
+               BIND(xsd:integer(STRBEFORE(STRAFTER(STR(?duree), "PT"), "M")) AS ?minutes) }
+    OPTIONAL { ?filmTMDB schema:inLanguage ?lang .
+               BIND(STRAFTER(STR(?lang), "iso639-1/") AS ?codeLangue) }
+    OPTIONAL { ?filmTMDB dbo:budget ?budgetVal }
+    OPTIONAL { ?filmTMDB schema:isPartOf ?coll .
+               ?coll schema:name ?nomSaga }
+    OPTIONAL { ?filmTMDB schema:director ?real .
+               ?real schema:name ?nomRealisateur }
+  }
+}
+GROUP BY ?filmML ?titre ?nbNotes ?moyenne ?variance
+ORDER BY DESC(?variance)
+```
+
+J'ai mesuré le fait de « diviser » par la variance des notes, calculée comme E[x²] − E[x]². SPARQL n'a pas de racine carrée, donc l'écart-type n'est pas disponible. Pour que la variance reste significative, je ne garde que les films ayant au moins 30 notes, puis les 25 plus clivants. Pour voir ce qu'ils ont en commun, la requête affiche pour chaque film son année, sa durée, sa langue, son budget, sa saga, ses genres (MovieLens) et ses réalisateurs, ce qui permet de repérer les points communs à l'œil.

@@ -1,0 +1,23 @@
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+
+SELECT ?titre ?nbNotes ?noteMoyenne ?variance
+WHERE {
+  {
+    SELECT ?filmTMDB (COUNT(?note) AS ?nbNotes)
+                     (AVG(?note) AS ?noteMoyenne)
+                     (AVG(?note * ?note) AS ?moyenneCarres)
+    WHERE {
+      ?review schema:reviewRating ?rating .
+      ?rating schema:ratingValue ?note .
+      ?review schema:itemReviewed ?filmML .
+      ?filmML owl:sameAs ?filmTMDB .
+    }
+    GROUP BY ?filmTMDB
+  }
+  FILTER (?nbNotes >= 30 && ?noteMoyenne >= 3 && ?noteMoyenne <= 4)
+  BIND (?moyenneCarres - ?noteMoyenne * ?noteMoyenne AS ?variance)
+  ?filmTMDB schema:name ?titre .
+}
+ORDER BY DESC(?variance) ?titre
+LIMIT 10

@@ -1,0 +1,37 @@
+```sparql
+PREFIX schema: <http://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+
+SELECT
+  (SUM(?l * (?n - 1))                              AS ?nbPairesApresFilmAime)
+  (SUM(?l * ?s - ?sl) / SUM(?l * (?n - 1))         AS ?noteMoyAutresFilmsSiAime)
+  (SUM(?l * (?l - 1)) / SUM(?l * (?n - 1))         AS ?tauxAutresAimesSiAime)
+  (SUM(?d * (?n - 1))                              AS ?nbPairesApresFilmPasAime)
+  (SUM(?d * ?s - ?sd) / SUM(?d * (?n - 1))         AS ?noteMoyAutresFilmsSiPasAime)
+  (SUM(?d * ?l) / SUM(?d * (?n - 1))               AS ?tauxAutresAimesSiPasAime)
+WHERE {
+  {
+    SELECT ?utilisateur ?personne
+           (COUNT(?note)                  AS ?n)
+           (SUM(?note)                    AS ?s)
+           (SUM(IF(?note >= 4, 1, 0))     AS ?l)
+           (SUM(IF(?note >= 4, ?note, 0)) AS ?sl)
+    WHERE {
+      ?review schema:author ?utilisateur .
+      ?review schema:itemReviewed ?filmML .
+      ?review schema:reviewRating ?rating .
+      ?rating schema:ratingValue ?note .
+      ?filmML owl:sameAs ?filmTMDB .
+      ?filmTMDB schema:actor ?personne .
+    }
+    GROUP BY ?utilisateur ?personne
+  }
+  FILTER (?n >= 2)
+  BIND (?n - ?l AS ?d)
+  BIND (?s - ?sl AS ?sd)
+}
+```
+
+Je considère qu'un film est « aimé » s'il a reçu une note ≥ 4. Les acteurs retenus sont les 10 premiers rôles (`schema:actor`). Pour chaque couple (utilisateur, acteur) ayant au moins 2 films notés, chaque film aimé est comparé aux autres films du même acteur notés par le même utilisateur ; c'est équivalent à énumérer toutes les paires, mais le calcul passe par des sommes agrégées pour éviter l'explosion combinatoire.
+
+Pour répondre à la question, la requête met en regard la note moyenne et le taux de films aimés parmi les autres films de l'acteur, selon que le film de départ a été aimé ou non. Un écart nettement positif dans le cas « aimé » indique que oui.

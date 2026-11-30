@@ -1,0 +1,94 @@
+```sparql
+PREFIX schema: <http://schema.org/>
+PREFIX dbo:    <http://dbpedia.org/ontology/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?profil (COUNT(DISTINCT ?user) AS ?nbUtilisateurs) (AVG(?note) AS ?noteMoyenne)
+WHERE {
+  {
+    SELECT ?user ?profil
+    WHERE {
+      # Statistiques par utilisateur (tous les utilisateurs, notes sur films à budget connu)
+      {
+        SELECT ?user (COUNT(?rev) AS ?nbNotes) (SUM(?pet) AS ?nbPetits) (SUM(?gro) AS ?nbGros)
+        WHERE {
+          ?rev schema:author ?user ;
+               schema:itemReviewed ?filmML .
+          ?filmML owl:sameAs ?f .
+          {
+            SELECT ?f ?cat
+            WHERE {
+              { SELECT (COUNT(?fn) AS ?n) WHERE { ?fn dbo:budget ?bn . } }
+              {
+                SELECT ?f (COUNT(?f2) AS ?rang)
+                WHERE {
+                  ?f dbo:budget ?b .
+                  OPTIONAL {
+                    ?f2 dbo:budget ?b2 .
+                    FILTER (?b2 < ?b || (?b2 = ?b && STR(?f2) < STR(?f)))
+                  }
+                }
+                GROUP BY ?f
+              }
+              BIND(IF(?rang * 3 < ?n, "petit", IF(?rang * 3 >= 2 * ?n, "gros", "moyen")) AS ?cat)
+            }
+          }
+          BIND(IF(?cat = "petit", 1, 0) AS ?pet)
+          BIND(IF(?cat = "gros", 1, 0) AS ?gro)
+        }
+        GROUP BY ?user
+      }
+
+      # Parts globales sur l'ensemble des notes de films à budget connu
+      {
+        SELECT (COUNT(?revG) AS ?totalNotes) (SUM(?petG) AS ?sumPetits) (SUM(?groG) AS ?sumGros)
+        WHERE {
+          ?revG schema:itemReviewed ?filmG .
+          ?filmG owl:sameAs ?fG .
+          {
+            SELECT ?fG ?catG
+            WHERE {
+              { SELECT (COUNT(?fnG) AS ?nG) WHERE { ?fnG dbo:budget ?bnG . } }
+              {
+                SELECT ?fG (COUNT(?f2G) AS ?rangG)
+                WHERE {
+                  ?fG dbo:budget ?bG .
+                  OPTIONAL {
+                    ?f2G dbo:budget ?b2G .
+                    FILTER (?b2G < ?bG || (?b2G = ?bG && STR(?f2G) < STR(?fG)))
+                  }
+                }
+                GROUP BY ?fG
+              }
+              BIND(IF(?rangG * 3 < ?nG, "petit", IF(?rangG * 3 >= 2 * ?nG, "gros", "moyen")) AS ?catG)
+            }
+          }
+          BIND(IF(?catG = "petit", 1, 0) AS ?petG)
+          BIND(IF(?catG = "gros", 1, 0) AS ?groG)
+        }
+      }
+
+      FILTER (?nbNotes >= 20)
+      BIND(xsd:decimal(?nbPetits) / ?nbNotes AS ?pPetits)
+      BIND(xsd:decimal(?nbGros) / ?nbNotes AS ?pGros)
+      BIND(xsd:decimal(?sumPetits) / ?totalNotes AS ?gPetits)
+      BIND(xsd:decimal(?sumGros) / ?totalNotes AS ?gGros)
+      BIND(IF(?pGros - ?gGros >= 0.25, "gros",
+           IF(?pPetits - ?gPetits >= 0.25, "petit", "mixte")) AS ?profil)
+    }
+  }
+
+  # Notes de chaque utilisateur retenu, sur films à budget connu
+  ?rev schema:author ?user ;
+       schema:reviewRating ?rating ;
+       schema:itemReviewed ?filmML .
+  ?rating schema:ratingValue ?note .
+  ?filmML owl:sameAs ?f .
+  ?f dbo:budget ?b .
+}
+GROUP BY ?profil
+ORDER BY ?profil
+```
+
+Hypothèses : les terciles sont calculés par rang de budget (les égalités sont départagées par l'IRI TMDB), ce qui donne des effectifs égaux à ±1 près. « Budget connu » signifie qu'un triplet `dbo:budget` existe, et « au moins 20 films » compte les notes, un film n'étant noté qu'une fois par utilisateur. Les parts globales portent sur toutes les notes de films à budget connu, tous utilisateurs confondus.
