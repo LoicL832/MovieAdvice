@@ -1,6 +1,6 @@
 # MovieAdvice : MovieLens + TMDB en RDF
 
-Rapport : `Rapport_IngeConn.pdf`.
+Rapport : `Rapport_Inge_Conn.pdf`.
 
 ## Contenu
 
