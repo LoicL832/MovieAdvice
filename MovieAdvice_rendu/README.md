@@ -1,5 +1,7 @@
 # MovieAdvice : MovieLens + TMDB en RDF
 
+Auteurs : Loïc Lamour, Antoine de Chabannes — Ingénierie des connaissances.
+
 Rapport : `Rapport_Inge_Conn.pdf`.
 
 ## Contenu
