@@ -84,7 +84,7 @@ Formats & titres normalisés (“Usual Suspects, The” devient “The Usual Sus
 % ==========================================================================
 \section{Modélisation RDF}
 
-\textbf{Vocabulaires.} Schema.org pour les films, personnes, critiques, notes, sagas, rôles et genres (\fic{schema:Movie}, \fic{Person}, \fic{Review}, \fic{Rating}, \fic{MovieSeries}, \fic{PerformanceRole}, \fic{DefinedTerm}) : un outil qui connaît Schema.org lit nos données sans documentation. DBpedia pour le budget et les recettes (\fic{dbo:budget}, \fic{dbo:gross}), absents de Schema.org. Lexvo pour les langues, en IRI plutôt qu’en chaîne. Un vocabulaire maison \fic{mv:} limité à deux propriétés sans équivalent trouvé : \fic{mv:casting} (film vers rôle) et \fic{mv:castOrder}.
+\textbf{Vocabulaires.} Schema.org pour les films, personnes, critiques, notes, sagas, rôles et genres (\fic{schema:Movie}, \fic{Person}, \fic{Review}, \fic{Rating}, \fic{MovieSeries}, \fic{PerformanceRole}, \fic{DefinedTerm}) : vocabulaire standard, lisible par les outils qui le connaissent. DBpedia pour le budget et les recettes (\fic{dbo:budget}, \fic{dbo:gross}), absents de Schema.org. Lexvo pour les langues, en IRI plutôt qu’en chaîne. Un vocabulaire maison \fic{mv:} limité à deux propriétés sans équivalent trouvé : \fic{mv:casting} (film vers rôle) et \fic{mv:castOrder}.
 
 \textbf{IRI.} Toutes partent de \fic{http://example.org/movieadvice/}, avec un espace par source, et sont construites à partir des identifiants des sources, jamais des titres (deux films “Romance” existent).
 
@@ -309,17 +309,15 @@ Haiku N4 & partiel (2/6, 2 tentatives) & correct (2 tentatives) & correct \\
 
 \subsection{Ce qui marche}
 
-\textbf{La jointure entre les sources.} Dès que le modèle a la description du graphe (N1), toutes ses requêtes traversent \fic{owl:sameAs} dans le bon sens et relient correctement les notes MovieLens aux données TMDB. Q3 est correcte dès N1 et à tous les niveaux suivants.
+Dès que le modèle a la description du graphe (N1), toutes ses requêtes traversent \fic{owl:sameAs} dans le bon sens et relient correctement les notes MovieLens aux données TMDB. Q3 est correcte dès N1 et à tous les niveaux suivants.
 
-\textbf{Les trois questions précises, avec le schéma et les contraintes du moteur (N3).} Les trois requêtes générées donnent nos taux et nos classements. En Q1, le modèle calcule les terciles dans une seule requête au lieu de trois, par comptage cumulé. En Q2, il forme des paires de films et non de notes : 137\,154 paires au lieu de 137\,178, ce qui a révélé notre double comptage.
+Avec le schéma et les contraintes du moteur (N3), les trois requêtes générées pour les formes précises donnent nos taux et nos classements. En Q1, le modèle calcule les terciles dans une seule requête au lieu de trois, par comptage cumulé. En Q2, il forme des paires de films et non de notes : 137\,154 paires au lieu de 137\,178, ce qui a révélé notre double comptage.
 
-\textbf{La boucle de correction (N4).} Le diagnostic « plus de 5 minutes » suffit au modèle pour réécrire une requête trop lente. Au niveau N4, Haiku retrouve exactement les mêmes valeurs qu’Opus sur les trois formes précises, mais ses premières requêtes pour Q1 et Q2 dépassent 5 minutes : il n’atteint ce résultat que grâce à cette boucle. Opus N4, exécuté trois fois, donne des résultats stables : Q2 et Q3 correctes à chaque fois, Q1 identique aux trois exécutions.
-
-\textbf{La transparence des hypothèses.} Le modèle annonce après chaque requête les seuils et l’interprétation qu’il a choisis, ce qui permet de comparer sa démarche à la nôtre sur les formes vagues.
+Dans la boucle de correction (N4), le diagnostic « plus de 5 minutes » suffit au modèle pour réécrire une requête trop lente. Au niveau N4, Haiku retrouve exactement les mêmes valeurs qu’Opus sur les trois formes précises, mais ses premières requêtes pour Q1 et Q2 dépassent 5 minutes : il n’atteint ce résultat que grâce à cette boucle. Opus N4, exécuté trois fois, donne des résultats stables : Q2 et Q3 correctes à chaque fois, Q1 identique aux trois exécutions.
 
 \subsection{Ce qui ne marche pas, et pourquoi}
 
-\textbf{Les premiers niveaux.} Sans le schéma (N0), le modèle invente un vocabulaire plausible ; la requête s’exécute mais ses agrégats portent sur zéro donnée :
+Sans le schéma (N0), le modèle invente un vocabulaire plausible ; la requête s’exécute mais ses agrégats portent sur zéro donnée :
 
 \begin{lstlisting}
 PREFIX ex: <http://example.org/movies/>
@@ -344,19 +342,18 @@ FILTER (?b2 <= ?b)      # puis SUM(?n2) = nombre de films de budget <= ?b
 
 Au total, sans les contraintes du moteur (N0 à N2) : 4 erreurs de syntaxe et 5 dépassements de temps ; avec elles (N3 et N4), aucune erreur de syntaxe, et les 5 premières tentatives trop lentes sont toutes rattrapées par la boucle de correction.
 
-\textbf{Les exemples.} Les quatre exemples (N2) montrent la jointure et des agrégats simples, que le modèle réussit déjà avec le schéma ; aucun ne contient de terciles ni de paires, les vraies difficultés de Q1 et Q2. Le passage de Q2 de « correct » (N1) à « > 5 min » (N2) relève de la variabilité d’une exécution à l’autre plutôt que d’un effet des exemples.
+Les quatre exemples (N2) montrent la jointure et des agrégats simples, que le modèle réussit déjà avec le schéma ; aucun ne contient de terciles ni de paires, les vraies difficultés de Q1 et Q2. Le passage de Q2 de « correct » (N1) à « > 5 min » (N2) relève de la variabilité d’une exécution à l’autre plutôt que d’un effet des exemples.
 
-\textbf{Les ambiguïtés de la question.} Le partiel de Q1 en N4 et chez Haiku n’est pas une erreur de requête : le modèle classe les films de même budget selon leur rang moyen, d’où 53 profils « gros budgets » au lieu de 57, et la question ne précise pas le cas des égalités. Sur les formes vagues, le modèle choisit seul ses seuils, et ces choix changent la conclusion : en Q2, sans note centrée ni exclusion des sagas, il trouve un effet acteur d’environ +12 points, près de quatre fois notre écart ; en Q3, sans filtre sur la moyenne, des films mal notés entrent dans le classement.
+Restent les ambiguïtés des questions. Le partiel de Q1 en N4 et chez Haiku n’est pas une erreur de requête : le modèle classe les films de même budget selon leur rang moyen, d’où 53 profils « gros budgets » au lieu de 57, et la question ne précise pas le cas des égalités. Sur les formes vagues, le modèle choisit seul ses seuils (il les annonce, comme le demande le prompt), et ces choix changent la conclusion : en Q2, sans note centrée ni exclusion des sagas, il trouve un effet acteur d’environ +12 points, près de quatre fois notre écart ; en Q3, sans filtre sur la moyenne, des films mal notés entrent dans le classement.
 
 \subsection{Améliorations}
 
-Chaque piste répond à une observation ci-dessus.
 \begin{itemize}
-\item \textbf{Faire valider les hypothèses avant de générer.} Les écarts restants viennent de l’ambiguïté des questions plus que de la syntaxe. Le modèle reformulerait d’abord la question avec ses seuils et ses conventions (traitement des égalités, définition de « aimé »), l’utilisateur validerait, puis la requête serait générée.
-\item \textbf{Tenir à jour les contraintes du moteur.} C’est le niveau d’aide le plus efficace mesuré. Chaque erreur de syntaxe ou dépassement de temps rencontré pourrait enrichir automatiquement la liste donnée au modèle.
-\item \textbf{Choisir les exemples selon la question.} Des exemples fixes n’ont rien apporté. Il faudrait sélectionner, dans une bibliothèque de requêtes validées, celles dont la structure ressemble à la question (même type d’agrégat, même forme de jointure).
-\item \textbf{Découper les questions complexes.} Q1 (seuils, puis profils) et Q2 (note centrée, paires, puis taux) enchaînent plusieurs étapes. Générer et exécuter chaque étape séparément localiserait les erreurs, et les résultats intermédiaires pourraient être stockés dans un graphe nommé au lieu d’être recalculés.
-\item \textbf{Contrôler le sens du résultat, pas seulement son exécution.} La boucle de correction ne détecte que les erreurs, les résultats vides et les dépassements ; une requête qui s’exécute mais répond à côté passe. Des contrôles simples (ordres de grandeur, comparaison avec une requête de vérification plus simple) la détecteraient.
+\item Faire valider par l’utilisateur les seuils et conventions du modèle (égalités, définition de « aimé ») avant de générer : les écarts restants viennent de l’ambiguïté des questions, pas de la syntaxe.
+\item Enrichir automatiquement les contraintes du moteur à chaque erreur ou dépassement rencontré : c’est le niveau d’aide le plus efficace mesuré.
+\item Choisir les exemples selon la structure de la question (type d’agrégat, forme de jointure) dans une bibliothèque de requêtes validées, puisque des exemples fixes n’ont rien apporté.
+\item Générer et exécuter Q1 et Q2 étape par étape, en stockant les résultats intermédiaires dans un graphe nommé, pour localiser les erreurs et éviter les recalculs.
+\item Contrôler le sens du résultat (ordres de grandeur, requête de vérification plus simple) : la boucle ne détecte que les erreurs, les résultats vides et les dépassements.
 \end{itemize}
 
 \subsection{Limites}
